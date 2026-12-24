@@ -35,15 +35,30 @@ An empty cell means that the API returned `null`. Times are UTC in ISO 8601 form
 - `NOASSERTION`: there is a license, but GitHub could not match it to a known one.
 - any other value: the SPDX ID of the detected license.
 
-**Language values.** GitHub renamed some languages between releases of its [language list](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and the API returns old and new names side by side. The raw table has 15 rows with `Vim script` and 19 with `Vim Script`. The values stay as received here and are unified during cleaning.
+**Language values.** GitHub renamed some languages between releases of its [language list](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and the API returns old and new names side by side. The raw table has 15 rows with `Vim script` and 19 with `Vim Script`. The values stay as received here and are unified in the analysis table.
 
-## 2. Fields derived in later stages
+## 2. Analysis table: `data/processed/repositories_clean.csv`
+
+One row is one repository of the population. The rules are in Amendment 2 of [PROPOSAL.md](PROPOSAL.md), and their effect is in [CLEANING_LOG.md](CLEANING_LOG.md). No cell is empty. `repo_id` is left out.
 
 | Field | Definition | Role |
 |---|---|---|
 | `popularity_band` | low: 10 to 99 stars, medium: 100 to 999, high: 1,000 or more | Target |
-| `age_days` | `collected_at` minus `created_at`, in days | Predictor, numeric |
-| `days_since_push` | `collected_at` minus `pushed_at`, in days | Predictor, numeric, tested for leakage |
+| `created_day` | UTC date of `created_at` | Group for the split and for validation |
+| `age_days` | UTC date of `collected_at` minus UTC date of `created_at`, in whole days. 60 distinct values, one per sampled day | Predictor, numeric |
+| `days_since_push` | UTC date of `collected_at` minus UTC date of `pushed_at`, in whole days | Predictor, numeric, tested for leakage |
+| `size_kb`, `n_topics`, `description_length` | As in the raw table | Predictors, numeric, used as `log1p` |
+| `language` | As in the raw table. Empty becomes `None detected`, `Vim script` becomes `Vim Script` | Predictor, categorical |
+| `license` | `license_spdx`. Empty becomes `No license`, `NOASSERTION` stays separate | Predictor, categorical |
+| `owner_type`, `has_homepage`, `has_wiki` | As in the raw table | Predictors, categorical |
+| `archived` | As in the raw table | Description only |
+| `stars` | As in the raw table | Source of the target, never a predictor |
+| `forks`, `open_issues` | As in the raw table | Not in the main model. Used for anomaly detection |
+| `pushed_before_created` | `pushed_at` is earlier than `created_at`. The cause is unknown | Mark, never a predictor |
+| `is_empty_like` | `size_kb` at most 1, no language, license, topic or description, and owned by a user | Mark, never a predictor |
+| `split` | `train` or `test` | Side of the split |
+
+**List of days: `data/processed/split_days.csv`.** One row is one sampled day, with its side (`split`), its number of `repositories`, and the number in each band (`low`, `medium`, `high`).
 
 ## 3. Request log: `data/raw/request_log.csv`
 

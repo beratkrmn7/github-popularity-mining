@@ -16,9 +16,10 @@ from src.split import BANDS, TEST, TRAIN, days_by_split
 
 LOG_PATH = config.PROJECT_ROOT / "docs" / "CLEANING_LOG.md"
 REPORTED_DESCRIPTION_LIMIT = 350
+LIMIT_SOURCE = "https://slategit.com/blog/github-repo-description-character-limit-what-fits"
 N_LARGEST_DAYS = 5
 
-# Everything the analysis table knows about a repository except popularity and time of last push
+# Stable properties of a repository, without popularity counts, time of last push and archiving
 LOOKALIKE_KEYS = [
     "created_day",
     "size_kb",
@@ -141,8 +142,9 @@ All other columns are complete.
 
 {markdown.table(("Empty cells in the record", "Records", "Share"), by_record)}
 
-**Empty cells are observations, not gaps.** The API answers `null` when GitHub looked and found
-nothing, so the cell says something about the repository. Filling it with the most frequent value
+**We read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
+itself, and we read `null` as "nothing was detected", so the cell says something about the
+repository. Filling it with the most frequent value
 would invent a license or a language, and deleting the rows would remove a large part of the
 population. Both therefore get a category of their own, and no imputer is needed.
 
@@ -174,7 +176,8 @@ def _unusual_values(raw: pd.DataFrame, table: pd.DataFrame) -> str:
   unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
   up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
 - **Long descriptions:** {n_long} rows have a description of more than
-  {REPORTED_DESCRIPTION_LIMIT} characters, and the longest has {lengths.max():,}. Third-party guides
+  {REPORTED_DESCRIPTION_LIMIT} characters, and the longest has {lengths.max():,}.
+  [Third-party guides]({LIMIT_SOURCE})
   report {REPORTED_DESCRIPTION_LIMIT} characters as the limit of the GitHub website, but the API
   documentation names no limit. How these descriptions were created is unknown. They are kept.
 - **Large repositories:** the median size is {sizes.median():,.0f} KB and the largest is

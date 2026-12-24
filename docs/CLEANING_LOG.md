@@ -54,8 +54,9 @@ All other columns are complete.
 | 1 | 14,343 | 38.0% |
 | 2 | 2,673 | 7.1% |
 
-**Empty cells are observations, not gaps.** The API answers `null` when GitHub looked and found
-nothing, so the cell says something about the repository. Filling it with the most frequent value
+**We read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
+itself, and we read `null` as "nothing was detected", so the cell says something about the
+repository. Filling it with the most frequent value
 would invent a license or a language, and deleting the rows would remove a large part of the
 population. Both therefore get a category of their own, and no imputer is needed.
 
@@ -77,7 +78,8 @@ population. Both therefore get a category of their own, and no imputer is needed
   unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
   up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
 - **Long descriptions:** 75 rows have a description of more than
-  350 characters, and the longest has 131,615. Third-party guides
+  350 characters, and the longest has 131,615.
+  [Third-party guides](https://slategit.com/blog/github-repo-description-character-limit-what-fits)
   report 350 characters as the limit of the GitHub website, but the API
   documentation names no limit. How these descriptions were created is unknown. They are kept.
 - **Large repositories:** the median size is 1,398 KB and the largest is
