@@ -176,8 +176,9 @@ def _by_day(days: Sequence[dict[str, Any]]) -> str:
         "`Repeated` counts rows of a repository already received for that day. "
         "`Missing` is the API total minus the distinct repositories received. "
         "`Repositories` counts distinct repositories with 10 or more stars. "
-        f"The largest day had {max(day['total_count'] for day in days):,} matches. A day above "
-        f"1,000 is split into hour ranges, which happened for {n_split} of {len(days)} days."
+        f"The largest day had {max(day['total_count'] for day in days):,} matches. A day is split "
+        "into hour ranges if it has more than 1,000 matches or if its results stay incomplete. "
+        f"This happened for {n_split} of {len(days)} days."
     )
     return f"## 4. Repositories by day\n\n{_table(header, rows)}\n\n{note}"
 
