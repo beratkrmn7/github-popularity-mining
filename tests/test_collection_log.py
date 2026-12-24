@@ -39,7 +39,6 @@ METADATA = {
             "rows": 641,
             "repeated": 2,
             "missing": 1,
-            "incomplete_results": False,
             "high": 20,
         },
         {
@@ -50,7 +49,6 @@ METADATA = {
             "rows": 598,
             "repeated": 0,
             "missing": 0,
-            "incomplete_results": True,
             "high": 14,
         },
     ],
@@ -83,7 +81,7 @@ def test_log_reports_counts_dates_errors_and_the_checksum(run_files):
     assert "2026-12-24T15:00:00+00:00" in text and "2026-12-24T15:01:10+00:00" in text
     assert "| `ok` | 2 |" in text and "| `Timeout` | 1 |" in text
     assert "abc123" in text
-    assert "| 2 | 2021-09-16 | 2 | 6 | 598 | 598 | 0 | 0 | yes | 14 |" in text
+    assert "| 2 | 2021-09-16 | 2 | 6 | 598 | 598 | 0 | 0 | 14 |" in text
 
 
 def test_log_says_so_when_the_quota_was_missed(run_files):

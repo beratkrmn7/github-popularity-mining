@@ -83,7 +83,6 @@ class SliceResult:
     label: str
     query: str
     total_count: int
-    incomplete_results: bool
     n_pages: int
     records: tuple[RepoRecord, ...]
 
@@ -92,18 +91,24 @@ class SliceResult:
 
 
 def fetch_slice(client: SearchClient, time_slice: TimeSlice) -> SliceResult | None:
-    """Download every page of a time range. Return None if it exceeds the result limit."""
-    pages = (client.search(time_slice.query, page=1),)
-    if pages[0].total_count > config.MAX_RESULTS_PER_QUERY:
-        return None
-    while pages[-1].has_next and len(pages) < MAX_PAGES_PER_QUERY:
-        pages = (*pages, client.search(time_slice.query, page=len(pages) + 1))
+    """Download every page of a time range. Return None if the range must be split.
+
+    That is the case when it exceeds the result limit, or when GitHub still reports incomplete
+    results after the client's last attempt.
+    """
+    pages: tuple[SearchPage, ...] = ()
+    has_next = True
+    while has_next and len(pages) < MAX_PAGES_PER_QUERY:
+        page = client.search(time_slice.query, page=len(pages) + 1)
+        if page.incomplete_results or page.total_count > config.MAX_RESULTS_PER_QUERY:
+            return None
+        pages = (*pages, page)
+        has_next = page.has_next
     return SliceResult(
         day=time_slice.day.isoformat(),
         label=time_slice.label,
         query=time_slice.query,
         total_count=max(page.total_count for page in pages),
-        incomplete_results=any(page.incomplete_results for page in pages),
         n_pages=len(pages),
         records=tuple(
             to_record(item, page.received_at.isoformat(timespec="seconds"), time_slice.query)
@@ -116,13 +121,13 @@ def fetch_slice(client: SearchClient, time_slice: TimeSlice) -> SliceResult | No
 def collect_slice(
     client: SearchClient, time_slice: TimeSlice, cache_dir: Path
 ) -> tuple[SliceResult, ...]:
-    """Get a time range from the cache or the API, halving it while it is too large."""
+    """Get a time range from the cache or the API, halving it while it cannot be complete."""
     cached = load_slice(cache_dir, time_slice)
     if cached is not None:
         return (cached,)
     result = fetch_slice(client, time_slice)
     if result is None:
-        logger.info("%s has more than 1,000 results and is split", time_slice.label)
+        logger.info("%s is incomplete or above 1,000 results and is split", time_slice.label)
         halves = time_slice.halves()
         return tuple(part for half in halves for part in collect_slice(client, half, cache_dir))
     save_slice(cache_dir, result)
@@ -175,7 +180,14 @@ def load_slice(cache_dir: Path, time_slice: TimeSlice) -> SliceResult | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data["query"] != time_slice.query:
         raise ValueError(f"{path.name} comes from a different query. Remove the cache first.")
-    return SliceResult(**{**data, "records": tuple(RepoRecord(**r) for r in data["records"])})
+    return SliceResult(
+        day=data["day"],
+        label=data["label"],
+        query=data["query"],
+        total_count=data["total_count"],
+        n_pages=data["n_pages"],
+        records=tuple(RepoRecord(**row) for row in data["records"]),
+    )
 
 
 def save_slice(cache_dir: Path, result: SliceResult) -> None:
@@ -242,7 +254,6 @@ def describe_day(day: str, results: Iterable[SliceResult]) -> dict[str, Any]:
         "rows": rows,
         "repeated": rows - n_distinct,
         "missing": total_count - n_distinct,
-        "incomplete_results": any(part.incomplete_results for part in parts),
         "high": count_high(distinct_records(parts)),
     }
 

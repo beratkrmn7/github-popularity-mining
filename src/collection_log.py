@@ -119,7 +119,6 @@ def _days(days: Sequence[dict[str, Any]]) -> str:
         "Rows",
         "Repeated",
         "Missing",
-        "Incomplete",
         "High",
     )
     rows = (
@@ -132,7 +131,6 @@ def _days(days: Sequence[dict[str, Any]]) -> str:
             day["rows"],
             day["repeated"],
             day["missing"],
-            "yes" if day["incomplete_results"] else "no",
             day["high"],
         )
         for position, day in enumerate(days, start=1)

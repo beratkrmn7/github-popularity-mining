@@ -24,11 +24,15 @@ DAY_1, DAY_2, DAY_3 = date(2020, 10, 6), date(2021, 9, 16), date(2022, 4, 23)
 class FakeClient:
     """Serves repositories from memory in pages of 100, like the search endpoint."""
 
-    def __init__(self, items_by_query, fail_on_call=None, failure=None):
+    def __init__(
+        self, items_by_query, fail_on_call=None, failure=None, timed_out=(), reported_totals=None
+    ):
         self.calls = []
         self._items = items_by_query
         self._fail_on_call = fail_on_call
         self._failure = failure
+        self._timed_out = timed_out
+        self._reported_totals = reported_totals or {}
 
     def search(self, query, page):
         self.calls.append((query, page))
@@ -37,8 +41,8 @@ class FakeClient:
         items = self._items[query]
         end = page * 100
         return SearchPage(
-            total_count=len(items),
-            incomplete_results=False,
+            total_count=self._reported_totals.get(query, len(items)),
+            incomplete_results=query in self._timed_out,
             has_next=end < min(len(items), 1000),
             items=tuple(items[end - 100 : end]),
             received_at=START,
@@ -73,7 +77,7 @@ def test_every_page_of_a_day_is_collected_in_order(tmp_path, items):
 
     assert [page for _, page in client.calls] == [1, 2, 3]
     assert ids([result]) == list(range(1, 251))
-    assert (result.total_count, result.n_pages, result.incomplete_results) == (250, 3, False)
+    assert (result.total_count, result.n_pages) == (250, 3)
 
 
 def test_a_day_above_1000_results_is_split_until_every_part_fits(tmp_path, items):
@@ -94,6 +98,35 @@ def test_a_day_above_1000_results_is_split_until_every_part_fits(tmp_path, items
     assert [result.label for result in results] == [early.label, late.label, afternoon.label]
     assert ids(results) == list(range(1, 1901))
     assert [page for query, page in client.calls if query == whole_day.query] == [1]
+
+
+def test_a_range_that_stays_incomplete_is_split_and_not_cached(tmp_path, items):
+    whole_day = TimeSlice(DAY_1)
+    first, second = whole_day.halves()
+    pages = {whole_day.query: items(1, 40), first.query: items(1, 60), second.query: items(61, 70)}
+    client = FakeClient(pages, timed_out={whole_day.query})
+
+    assert ids(collect_slice(client, whole_day, tmp_path)) == list(range(1, 131))
+    assert not (tmp_path / f"{whole_day.label}.json").exists()
+
+
+def test_an_hour_that_stays_incomplete_stops_the_run_and_is_not_cached(tmp_path, items):
+    one_hour = TimeSlice(DAY_1, 5, 6)
+    client = FakeClient({one_hour.query: items(1, 3)}, timed_out={one_hour.query})
+
+    with pytest.raises(ValueError, match="cannot be split"):
+        collect_slice(client, one_hour, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_repeated_and_missing_rows_are_counted(tmp_path, items):
+    query = TimeSlice(DAY_1).query
+    client = FakeClient({query: items(1, 6) + items(6, 1)}, reported_totals={query: 8})
+    results = collect_slice(client, TimeSlice(DAY_1), tmp_path)
+    summary = collect.describe_day(str(DAY_1), results)
+
+    assert (summary["total_count"], summary["rows"]) == (8, 7)
+    assert (summary["repeated"], summary["missing"]) == (1, 2)
 
 
 def test_completed_ranges_are_not_downloaded_again(tmp_path, items):
