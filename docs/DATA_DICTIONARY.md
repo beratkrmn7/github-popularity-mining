@@ -35,6 +35,8 @@ An empty cell means that the API returned `null`. Times are UTC in ISO 8601 form
 - `NOASSERTION`: there is a license, but GitHub could not match it to a known one.
 - any other value: the SPDX ID of the detected license.
 
+**Language values.** GitHub renamed some languages between releases of its [language list](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml), and the API returns old and new names side by side. The raw table has 15 rows with `Vim script` and 19 with `Vim Script`. The values stay as received here and are unified during cleaning.
+
 ## 2. Fields derived in later stages
 
 | Field | Definition | Role |
