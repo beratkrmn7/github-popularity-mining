@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Raw data must stay byte-identical so that its SHA-256 can be checked after a clone
+data/raw/** -text
+
+*.pdf binary
+*.png binary
+*.pptx binary

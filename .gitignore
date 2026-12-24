@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+*.token
+*.pem
+
+# Local tooling
+.claude/
+.vscode/
+.idea/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Course handout: not ours to redistribute
+handout.pdf
+*handout*.pdf
+
+# Collector working files (resume cache, cool-down marker)
+data/raw/.cache/
