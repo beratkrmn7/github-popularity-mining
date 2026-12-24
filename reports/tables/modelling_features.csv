@@ -1,0 +1,11 @@
+,type,preparation,share of the most frequent value (%)
+age_days,numeric,scaled,3.0448294102089393
+days_since_push,numeric,scaled,1.725733932822005
+size_kb,numeric,"log1p, then scaled",0.6578947368421052
+n_topics,numeric,"log1p, then scaled",60.284977519174824
+description_length,numeric,"log1p, then scaled",15.680375562020629
+language,categorical,"one-hot, 235 rare levels merged",22.01798466014282
+license,categorical,"one-hot, 36 rare levels merged",41.7449087542978
+owner_type,categorical,"one-hot, reference: User",73.84289870404655
+has_homepage,categorical,"one-hot, reference: False",78.04813541391167
+has_wiki,categorical,"one-hot, reference: False",83.8997619677334
