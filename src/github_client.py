@@ -159,8 +159,12 @@ class GitHubSearchClient:
         """Decide whether a response is usable, worth another attempt, or a reason to stop."""
         status = response.status_code
         if status in BLOCKED_STATUSES:
-            self._log_request(replace(entry, outcome="blocked"))
-            raise AccessBlocked(status, _earliest_resume(response.headers, self._clock.now()))
+            blocked = AccessBlocked(status, _earliest_resume(response.headers, self._clock.now()))
+            try:
+                self._log_request(replace(entry, outcome="blocked"))
+            except OSError as error:  # the resume time matters more than a log row
+                raise blocked from error
+            raise blocked
         if status >= 500:
             self._log_request(replace(entry, outcome="server_error"))
             retry_after_s = _to_int(response.headers.get("retry-after")) or 0
@@ -207,7 +211,7 @@ def read_token() -> str:
     """Read the token from GITHUB_TOKEN or the GitHub CLI. It is never logged or stored."""
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if token:
-        return token
+        return _checked(token)
     gh_path = shutil.which("gh")
     if gh_path is None:
         raise GitHubClientError("Set GITHUB_TOKEN, or install the GitHub CLI and log in.")
@@ -218,6 +222,13 @@ def read_token() -> str:
     token = result.stdout.strip()
     if result.returncode != 0 or not token:
         raise GitHubClientError("The GitHub CLI returned no token. Run `gh auth login` first.")
+    return _checked(token)
+
+
+def _checked(token: str) -> str:
+    """Reject a malformed token here, because ``requests`` would quote it in its own error."""
+    if len(token.split()) != 1:
+        raise GitHubClientError("The GitHub token contains spaces or line breaks.")
     return token
 
 

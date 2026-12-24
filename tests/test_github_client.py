@@ -152,6 +152,18 @@ def test_403_and_429_stop_at_once_and_say_when_to_resume(build, status, headers,
     assert entries[0].outcome == "blocked"
 
 
+def test_a_block_is_reported_even_if_the_request_log_is_locked(clock):
+    def locked_log(entry):
+        raise PermissionError("the file is open in another program")
+
+    session = FakeSession([FakeResponse(429, headers={"retry-after": "3600"})])
+    client = GitHubSearchClient(TOKEN, locked_log, session, clock)
+
+    with pytest.raises(AccessBlocked) as caught:
+        client.search("q", page=1)
+    assert caught.value.resume_after >= START + timedelta(seconds=3600)
+
+
 @pytest.mark.parametrize("status", [401, 404, 410, 422])
 def test_other_client_errors_are_not_retried(build, status):
     client, session, _ = build(FakeResponse(status), ok())
@@ -197,6 +209,20 @@ def test_token_falls_back_to_the_github_cli(monkeypatch):
     fake_gh(monkeypatch, 0, "from-gh\n")
 
     assert read_token() == "from-gh"
+
+
+@pytest.mark.parametrize("broken", ["abc\ndef", "abc def", "abc\r\nX-Other: def"])
+def test_a_token_with_inner_whitespace_is_rejected_without_showing_it(monkeypatch, broken):
+    # requests would quote such a header value, and with it the token, in its own error message
+    monkeypatch.setenv("GITHUB_TOKEN", broken)
+    with pytest.raises(GitHubClientError) as from_environment:
+        read_token()
+    fake_gh(monkeypatch, 0, broken)
+    with pytest.raises(GitHubClientError) as from_cli:
+        read_token()
+
+    for caught in (from_environment, from_cli):
+        assert "abc" not in str(caught.value) and "def" not in str(caught.value)
 
 
 def test_missing_token_gives_a_helpful_error_without_cli_output(monkeypatch):
