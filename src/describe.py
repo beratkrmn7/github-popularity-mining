@@ -5,6 +5,8 @@ from __future__ import annotations
 import pandas as pd
 from scipy import stats
 
+from src.split import BANDS
+
 IQR_FACTOR = 1.5
 
 
@@ -72,3 +74,17 @@ def level_shares(levels: pd.Series, min_share: float = 0.0) -> pd.DataFrame:
             [shown, pd.Series({f"Other ({is_rare.sum()} levels)": counts[is_rare].sum()})]
         )
     return pd.DataFrame({"count": shown, "percent": shown / len(levels) * 100})
+
+
+def band_shares(levels: pd.Series, bands: pd.Series, min_share: float = 0.0) -> pd.DataFrame:
+    """Return the share of each popularity band in percent, for every level of a category.
+
+    Levels below ``min_share`` are merged into "Other". The label of a level holds its number of
+    rows, and the levels are sorted by their share of repositories above the low band.
+    """
+    shares = levels.map(levels.value_counts(normalize=True))
+    merged = levels.astype(str).where(shares >= min_share, "Other")
+    percent = pd.crosstab(merged, bands, normalize="index") * 100
+    percent = percent.reindex(columns=list(BANDS), fill_value=0.0).sort_values("low")
+    counts = merged.value_counts()
+    return percent.rename(index={level: f"{level} ({counts[level]:,})" for level in percent.index})

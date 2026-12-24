@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.describe import describe, level_shares, normality, outlier_counts
+from src.describe import band_shares, describe, level_shares, normality, outlier_counts
 
 pytestmark = pytest.mark.unit
 
@@ -69,3 +69,14 @@ def test_level_shares_merge_rare_levels_and_sum_to_the_whole():
 
     assert shares["count"].to_dict() == {"a": 60, "b": 39, "Other (1 levels)": 1}
     assert shares["percent"].sum() == pytest.approx(100)
+
+
+def test_band_shares_are_sorted_and_labelled_with_their_number_of_rows():
+    levels = pd.Series(["a"] * 4 + ["b"] * 4 + ["c", "d"])
+    bands = pd.Series(["low"] * 4 + ["low", "low", "medium", "high"] + ["low", "medium"])
+
+    shares = band_shares(levels, bands, min_share=0.2)
+
+    assert set(shares.index) == {"a (4)", "b (4)", "Other (2)"}
+    assert shares.index[-1] == "a (4)"
+    assert shares.loc["b (4)"].tolist() == [50, 25, 25]
