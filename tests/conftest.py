@@ -6,8 +6,10 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pandas as pd
 import pytest
 
+DATE_COLUMNS = ("created_at", "pushed_at", "collected_at")
 START = datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
 
 
@@ -109,5 +111,36 @@ def make_item() -> Callable[..., dict[str, Any]]:
             "open_issues_count": 2,
         }
         return {**item, **overrides}
+
+    return build
+
+
+@pytest.fixture
+def make_raw() -> Callable[..., pd.DataFrame]:
+    """Build one row of the raw table, with dates parsed as ``read_raw`` does."""
+
+    def build(**overrides: Any) -> pd.DataFrame:
+        row = {
+            "repo_id": 1,
+            "created_at": "2020-10-06T08:30:00Z",
+            "pushed_at": "2021-01-01T00:00:00Z",
+            "size_kb": 120,
+            "language": "Python",
+            "license_spdx": "MIT",
+            "owner_type": "User",
+            "n_topics": 2,
+            "description_length": 30,
+            "has_homepage": True,
+            "has_wiki": True,
+            "archived": False,
+            "stars": 25,
+            "forks": 3,
+            "open_issues": 2,
+            "collected_at": "2026-12-24T12:00:00+00:00",
+            "query": "is:public",
+            **overrides,
+        }
+        dates = {name: pd.to_datetime([row[name]], utc=True) for name in DATE_COLUMNS}
+        return pd.DataFrame([row]).assign(**dates)
 
     return build
