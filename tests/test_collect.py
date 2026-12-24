@@ -60,12 +60,6 @@ def items(make_item):
     return build
 
 
-@pytest.fixture
-def small_quota(monkeypatch):
-    monkeypatch.setattr(config, "MIN_RECORDS", 5)
-    monkeypatch.setattr(config, "MIN_HIGH_RECORDS", 2)
-
-
 def ids(results):
     return [record.repo_id for result in results for record in result.records]
 
@@ -158,39 +152,31 @@ def test_cache_from_a_different_query_is_refused(tmp_path, items, monkeypatch):
         collect_slice(FakeClient({}), whole_day, tmp_path)
 
 
-def test_collection_stops_after_the_first_complete_day_that_meets_both_minimums(
-    tmp_path, items, small_quota
-):
-    client = FakeClient(
-        {
-            TimeSlice(DAY_1).query: items(1, 8),
-            TimeSlice(DAY_2).query: items(9, 1) + items(10, 150, stars=1000),
-            TimeSlice(DAY_3).query: items(500, 10),
-        }
-    )
-    results = collect_days(client, (DAY_1, DAY_2, DAY_3), tmp_path)
-
-    assert [result.day for result in results] == [str(DAY_1), str(DAY_2)]
-    assert len(ids(results)) == 159
-
-
-def test_repeats_and_repositories_below_the_star_floor_do_not_fill_the_quota(
-    tmp_path, items, small_quota
-):
-    high = items(1, 3, stars=2000)
-    client = FakeClient(
-        {
-            TimeSlice(DAY_1).query: high + high,
-            TimeSlice(DAY_2).query: items(10, 9, stars=9),
-            TimeSlice(DAY_3).query: items(20, 2),
-        }
-    )
-    results = collect_days(client, (DAY_1, DAY_2, DAY_3), tmp_path)
+def test_every_given_day_is_collected_whatever_the_counts_are(tmp_path, items):
+    pages = {
+        TimeSlice(DAY_1).query: items(1, 900, stars=5000),
+        TimeSlice(DAY_2).query: [],
+        TimeSlice(DAY_3).query: items(2000, 2),
+    }
+    results = collect_days(FakeClient(pages), (DAY_1, DAY_2, DAY_3), tmp_path)
 
     assert [result.day for result in results] == [str(DAY_1), str(DAY_2), str(DAY_3)]
+    assert [len(result.records) for result in results] == [900, 0, 2]
 
 
-def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items, small_quota):
+def test_rows_below_the_star_floor_stay_in_the_raw_table_but_not_in_the_sample(tmp_path, items):
+    paths = RunPaths(tmp_path)
+    pages = {TimeSlice(DAY_1).query: items(1, 4) + items(5, 1, stars=9)}
+    run(FakeClient(pages), (DAY_1,), paths)
+    metadata = json.loads(paths.metadata.read_text(encoding="utf-8"))
+
+    assert metadata["raw_table"]["rows"] == 5
+    assert metadata["sample"]["distinct_repositories"] == 4
+    assert metadata["sample"]["below_star_floor"] == [{"day": str(DAY_1), "stars": 9}]
+    assert (metadata["days"][0]["repositories"], metadata["days"][0]["rows"]) == (4, 5)
+
+
+def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items):
     paths = RunPaths(tmp_path)
     client = FakeClient(
         {
@@ -199,7 +185,7 @@ def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items, small_q
         }
     )
 
-    assert run(client, (DAY_1, DAY_2, DAY_3), paths) == 0
+    assert run(client, (DAY_1, DAY_2), paths) == 0
 
     with paths.raw_table.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
@@ -212,22 +198,14 @@ def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items, small_q
     assert metadata["sample"] == {
         "distinct_repositories": 7,
         "bands": {"low": 3, "medium": 2, "high": 2},
-        "below_star_floor": 0,
+        "below_star_floor": [],
         "days_collected": 2,
-        "quota_met": True,
     }
     assert [day["rows"] for day in metadata["days"]] == [5, 3]
     assert [day["missing"] for day in metadata["days"]] == [0, 0]
 
 
-def test_missing_the_quota_is_recorded_and_not_hidden(tmp_path, items):
-    paths = RunPaths(tmp_path)
-    run(FakeClient({TimeSlice(DAY_1).query: items(1, 3)}), (DAY_1,), paths)
-
-    assert json.loads(paths.metadata.read_text(encoding="utf-8"))["sample"]["quota_met"] is False
-
-
-def test_no_written_file_contains_names_or_descriptions(tmp_path, items, small_quota):
+def test_no_written_file_contains_names_or_descriptions(tmp_path, items):
     paths = RunPaths(tmp_path)
     run(FakeClient({TimeSlice(DAY_1).query: items(1, 9, stars=5000)}), (DAY_1,), paths)
     written = [path for path in tmp_path.rglob("*") if path.is_file()]

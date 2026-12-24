@@ -35,7 +35,7 @@ from src.github_client import (
     read_token,
 )
 from src.records import FIELD_NAMES, RepoRecord, popularity_band, to_record
-from src.sampling import TimeSlice, draw_days, is_quota_met
+from src.sampling import TimeSlice, draw_days
 
 EXIT_ERROR = 1
 EXIT_BLOCKED = 2
@@ -137,15 +137,13 @@ def collect_slice(
 def collect_days(
     client: SearchClient, days: Sequence[date], cache_dir: Path
 ) -> tuple[SliceResult, ...]:
-    """Collect whole days in the given order until the stopping rule is met."""
+    """Collect every given day completely. The counts have no influence on when to stop."""
     results: tuple[SliceResult, ...] = ()
     for position, day in enumerate(days, start=1):
-        results = (*results, *collect_slice(client, TimeSlice(day), cache_dir))
-        sample = eligible_records(results)
-        n_high = count_high(sample)
-        logger.info("Day %d (%s): %d repositories, %d high", position, day, len(sample), n_high)
-        if is_quota_met(len(sample), n_high):
-            break
+        parts = collect_slice(client, TimeSlice(day), cache_dir)
+        n_rows = sum(len(part.records) for part in parts)
+        logger.info("Day %d of %d (%s): %d rows", position, len(days), day, n_rows)
+        results = (*results, *parts)
     return results
 
 
@@ -245,6 +243,7 @@ def describe_day(day: str, results: Iterable[SliceResult]) -> dict[str, Any]:
     parts = [result for result in results if result.day == day]
     rows = sum(len(part.records) for part in parts)
     n_distinct = len(distinct_records(parts))
+    eligible = eligible_records(parts)
     total_count = sum(part.total_count for part in parts)
     return {
         "day": day,
@@ -254,7 +253,8 @@ def describe_day(day: str, results: Iterable[SliceResult]) -> dict[str, Any]:
         "rows": rows,
         "repeated": rows - n_distinct,
         "missing": total_count - n_distinct,
-        "high": count_high(distinct_records(parts)),
+        "repositories": len(eligible),
+        "high": count_high(eligible),
     }
 
 
@@ -273,11 +273,6 @@ def build_metadata(
         "max_searches_per_minute": config.MAX_SEARCHES_PER_MINUTE,
         "seed": config.RANDOM_STATE,
         "drawn_days": [str(day) for day in days],
-        "stopping_rule": {
-            "min_records": config.MIN_RECORDS,
-            "min_high": config.MIN_HIGH_RECORDS,
-            "max_days": config.MAX_SAMPLED_DAYS,
-        },
         "software": {
             "python": platform.python_version(),
             "requests": requests.__version__,
@@ -291,9 +286,12 @@ def build_metadata(
         "sample": {
             "distinct_repositories": len(sample),
             "bands": {band: bands[band] for band in ("low", "medium", "high")},
-            "below_star_floor": len(distinct_records(results)) - len(sample),
+            "below_star_floor": [
+                {"day": record.created_at[:10], "stars": record.stars}
+                for record in distinct_records(results)
+                if record.stars < config.MIN_STARS
+            ],
             "days_collected": len(collected_days),
-            "quota_met": is_quota_met(len(sample), count_high(sample)),
         },
         "days": [describe_day(day, results) for day in collected_days],
     }
@@ -319,8 +317,6 @@ def run(client: SearchClient, days: Sequence[date], paths: RunPaths) -> int:
     paths.metadata.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
     write_raw_table(paths.raw_table, table)
     paths.cooldown.unlink(missing_ok=True)
-    if not metadata["sample"]["quota_met"]:
-        logger.warning("The sample is smaller than planned: %s", metadata["sample"])
     logger.info("Finished: %s", metadata["sample"])
     return 0
 
@@ -337,7 +333,7 @@ def main() -> int:
         return EXIT_BLOCKED
 
     client = GitHubSearchClient(read_token(), partial(append_request, paths.request_log))
-    return run(client, draw_days(config.MAX_SAMPLED_DAYS, config.RANDOM_STATE), paths)
+    return run(client, draw_days(config.SAMPLED_DAYS, config.RANDOM_STATE), paths)
 
 
 if __name__ == "__main__":

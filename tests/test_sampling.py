@@ -9,7 +9,7 @@ from datetime import date
 import pytest
 
 from src import config
-from src.sampling import TimeSlice, draw_days, is_quota_met
+from src.sampling import TimeSlice, draw_days
 
 pytestmark = pytest.mark.unit
 
@@ -21,8 +21,12 @@ def test_draw_matches_the_list_published_before_collection():
         date.fromisoformat(text) for text in re.findall(r"\d{4}-\d{2}-\d{2}", appendix)
     )
 
-    assert len(published) == config.MAX_SAMPLED_DAYS
-    assert draw_days(config.MAX_SAMPLED_DAYS, config.RANDOM_STATE) == published
+    assert len(published) == config.SAMPLED_DAYS
+    assert draw_days(config.SAMPLED_DAYS, config.RANDOM_STATE) == published
+
+
+def test_the_sample_has_the_amended_fixed_size():
+    assert config.SAMPLED_DAYS == 60
 
 
 def test_drawn_days_are_distinct_and_inside_the_population_window():
@@ -62,11 +66,3 @@ def test_halves_are_adjacent_and_cover_the_parent():
 def test_a_single_hour_cannot_be_split():
     with pytest.raises(ValueError, match="cannot be split"):
         TimeSlice(date(2020, 10, 6), 5, 6).halves()
-
-
-@pytest.mark.parametrize(
-    ("n_records", "n_high", "expected"),
-    [(5000, 150, True), (4999, 400, False), (9000, 149, False), (0, 0, False)],
-)
-def test_both_minimums_are_needed_to_stop(n_records, n_high, expected):
-    assert is_quota_met(n_records, n_high) is expected

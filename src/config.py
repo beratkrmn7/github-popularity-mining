@@ -14,10 +14,8 @@ MIN_STARS = 10
 MEDIUM_MIN_STARS = 100
 HIGH_MIN_STARS = 1_000
 
-# Sampling and stopping rule (docs/PROPOSAL.md, section 4)
-MAX_SAMPLED_DAYS = 60
-MIN_RECORDS = 5_000
-MIN_HIGH_RECORDS = 150
+# Sampling: a fixed number of days (docs/PROPOSAL.md, section 4 and Amendment 1)
+SAMPLED_DAYS = 60
 
 # GitHub Search API (docs/ETHICS.md, sections 3 and 4)
 SEARCH_URL = "https://api.github.com/search/repositories"

@@ -1,4 +1,4 @@
-"""Sampling design of docs/PROPOSAL.md, section 4: which days to collect and when to stop."""
+"""Sampling design of docs/PROPOSAL.md, section 4 and Amendment 1: which days to collect."""
 
 from __future__ import annotations
 
@@ -48,11 +48,6 @@ def draw_days(n_days: int, seed: int) -> tuple[date, ...]:
         draws[year][block] for block in range(n_blocks) for year in rng.sample(years, len(years))
     ]
     return tuple(ordered[:n_days])
-
-
-def is_quota_met(n_records: int, n_high: int) -> bool:
-    """Stopping rule, checked after each complete day."""
-    return n_records >= config.MIN_RECORDS and n_high >= config.MIN_HIGH_RECORDS
 
 
 def _days_in_year(year: int) -> tuple[date, ...]:
