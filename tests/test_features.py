@@ -72,10 +72,20 @@ def test_marks_and_popularity_never_reach_the_matrix(training_rows):
 def test_unseen_and_rare_levels_share_one_column(training_rows):
     preprocessor = features.build_preprocessor().fit(training_rows)
     row = training_rows.head(1)
+    shares = training_rows["language"].value_counts(normalize=True)
+    rare_level = shares.index[shares < features.RARE_LEVEL_SHARE][0]
 
     unseen = preprocessor.transform(row.assign(language="Not a language"))
-    rare = preprocessor.transform(row.assign(language="COBOL"))
+    rare = preprocessor.transform(row.assign(language=rare_level))
 
     names = list(preprocessor.get_feature_names_out())
     assert unseen[0, names.index("language_infrequent_sklearn")] == 1
     np.testing.assert_array_equal(unseen, rare)
+
+
+@pytest.mark.integration
+def test_unknown_value_of_a_two_level_predictor_is_an_error(training_rows):
+    preprocessor = features.build_preprocessor().fit(training_rows)
+
+    with pytest.raises(ValueError, match="unknown categories"):
+        preprocessor.transform(training_rows.head(1).assign(owner_type="Bot"))

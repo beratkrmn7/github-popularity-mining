@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src import config
 from src.split import TEST, TRAIN, add_split, days_by_split
 
 pytestmark = pytest.mark.unit
@@ -38,10 +39,18 @@ def test_one_fifth_of_the_days_is_held_out(table):
     assert days["split"].value_counts().to_dict() == {TRAIN: 16, TEST: 4}
 
 
-def test_band_shares_are_similar_on_both_sides(table):
-    shares = pd.crosstab(add_split(table)["split"], table["popularity_band"], normalize="index")
+@pytest.mark.parametrize("seed", range(5))
+def test_bands_are_balanced_although_the_days_differ(monkeypatch, seed):
+    """Only every fourth day holds high repositories, so an unlucky draw would miss them."""
+    monkeypatch.setattr(config, "RANDOM_STATE", seed)
+    n_high = [20 if day % 4 == 0 else 0 for day in range(N_DAYS)]
+    bands = [["high"] * n + ["low"] * (ROWS_PER_DAY - n) for n in n_high]
+    table = pd.DataFrame({"created_day": range(N_DAYS), "popularity_band": bands})
 
-    assert (shares.loc[TRAIN] - shares.loc[TEST]).abs().max() < 0.05
+    split = add_split(table.explode("popularity_band", ignore_index=True))
+
+    share = (split["popularity_band"] == "high").groupby(split["split"]).mean()
+    assert share[TEST] == pytest.approx(share[TRAIN])
 
 
 def test_split_does_not_depend_on_the_order_of_the_rows(table):

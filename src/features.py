@@ -47,7 +47,8 @@ def build_preprocessor() -> ColumnTransformer:
 
     ``language`` and ``license`` keep a column for every common level and have no reference
     category, because the linear model is regularised and a dropped level would then influence the
-    result. Rare levels share one column, and levels unseen in training are sent there too.
+    result. Rare levels share one column, and levels unseen in training are sent there too. An
+    unknown value of a two-level predictor raises an error, because the data hold only two.
     """
     log_scale = make_pipeline(
         FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
