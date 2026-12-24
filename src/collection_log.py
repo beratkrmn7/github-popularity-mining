@@ -11,10 +11,10 @@ import csv
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
-from src import config
+from src import config, markdown
 from src.collect import RunPaths
 
 LOG_PATH = config.PROJECT_ROOT / "docs" / "COLLECTION_LOG.md"
@@ -116,13 +116,13 @@ def _summary(
         f"The first {n_first_rows:,} rows are byte-identical to the table of the first run, "
         "collection times included."
     )
-    return f"## 1. Summary\n\n{_table(('Item', 'Value'), rows)}\n\n{history}"
+    return f"## 1. Summary\n\n{markdown.table(('Item', 'Value'), rows)}\n\n{history}"
 
 
 def _bands(sample: dict[str, Any]) -> str:
     total = sample["distinct_repositories"]
     rows = ((band, count, f"{count / total:.1%}") for band, count in sample["bands"].items())
-    return f"## 2. Popularity bands\n\n{_table(('Band', 'Repositories', 'Share'), rows)}"
+    return f"## 2. Popularity bands\n\n{markdown.table(('Band', 'Repositories', 'Share'), rows)}"
 
 
 def by_year(days: Sequence[dict[str, Any]]) -> str:
@@ -133,7 +133,7 @@ def by_year(days: Sequence[dict[str, Any]]) -> str:
     empty = [year for year, group in groups.items() if not group]
     empty_years = f"**{', '.join(empty)}**" if empty else "none"
     header = ("Creation year", "Days", "Repositories", "High", "High share")
-    table = _table(header, (*rows, _year_row("All", days)))
+    table = markdown.table(header, (*rows, _year_row("All", days)))
     note = f"Years without a sampled day: {empty_years}."
     return f"## 3. Repositories by year\n\n{table}\n\n{note}"
 
@@ -180,7 +180,7 @@ def _by_day(days: Sequence[dict[str, Any]]) -> str:
         "into hour ranges if it has more than 1,000 matches or if its results stay incomplete. "
         f"This happened for {n_split} of {len(days)} days."
     )
-    return f"## 4. Repositories by day\n\n{_table(header, rows)}\n\n{note}"
+    return f"## 4. Repositories by day\n\n{markdown.table(header, rows)}\n\n{note}"
 
 
 def _below_floor(metadata: dict[str, Any], n_first_rows: int) -> str:
@@ -199,7 +199,7 @@ def _below_floor(metadata: dict[str, Any], n_first_rows: int) -> str:
         "used to look repositories up. The rows stay in the raw table and are removed only during "
         "cleaning."
     )
-    table = _table(
+    table = markdown.table(
         ("Creation day", "Stars received"), ((row["day"], row["stars"]) for row in found)
     )
     return f"## 5. Rows outside the population\n\n{intro}\n\n{table}\n\n{reason}"
@@ -212,7 +212,7 @@ def _requests(requests: Sequence[dict[str, str]]) -> str:
     note = (
         f"Attempts that failed or returned incomplete results: {n_failed:,} of {len(requests):,}."
     )
-    return f"## 6. Requests and errors\n\n{_table(('Outcome', 'Attempts'), rows)}\n\n{note}"
+    return f"## 6. Requests and errors\n\n{markdown.table(('Outcome', 'Attempts'), rows)}\n\n{note}"
 
 
 def _limitations(sample: dict[str, Any]) -> str:
@@ -241,15 +241,6 @@ def _requested_day(request: dict[str, str]) -> str:
 def _period(requests: Sequence[dict[str, str]]) -> str:
     first, last = (requests[i]["sent_at"][:19].replace("T", " ") for i in (0, -1))
     return f"{first} to {last}"
-
-
-def _table(header: Sequence[str], rows: Iterable[Sequence[Any]]) -> str:
-    lines = [_line(header), _line(["---"] * len(header)), *(_line(row) for row in rows)]
-    return "\n".join(lines)
-
-
-def _line(cells: Iterable[Any]) -> str:
-    return "| " + " | ".join(f"{c:,}" if isinstance(c, int) else str(c) for c in cells) + " |"
 
 
 if __name__ == "__main__":
