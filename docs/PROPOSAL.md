@@ -3,6 +3,8 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
+> **Amended on 2026-12-24.** The sample is now a fixed 60 days. See [Amendment 1](#amendment-1-2026-12-24) at the end. The original text below is unchanged.
+
 ## 1. Research question
 
 Can the characteristics of a GitHub repository predict its popularity band?
@@ -134,3 +136,37 @@ Drawn with Python's `random.Random(42)`; see `draw_days` in `src/sampling.py`.
 2. H. Borges and M. T. Valente. "What's in a GitHub Star? Understanding Repository Starring Practices in a Social Coding Platform." Journal of Systems and Software 146, 2018, pp. 112-129. https://doi.org/10.1016/j.jss.2018.09.016
 3. H. He et al. "Six Million (Suspected) Fake Stars in GitHub: A Growing Spiral of Popularity Contests, Spams, and Malware." ICSE 2026. https://arxiv.org/abs/2412.13459
 4. GitHub. "REST API endpoints for search." https://docs.github.com/en/rest/search/search (accessed 2026-12-24)
+
+## Amendment 1 (2026-12-24)
+
+Committed before any repository from days 15 to 60 was requested. The sections above are the original plan and stay unchanged, so both versions can be compared.
+
+**Status before this change.** The original stopping rule was met after 14 days. The sample held 8,605 repositories: 7,345 low, 1,110 medium and 150 high.
+
+### What changes
+
+| Topic | Original plan | Amended plan |
+|---|---|---|
+| Sample size | Stop once 5,000 repositories and 150 high repositories are reached, after at most 60 days | All 60 days of Appendix A, whatever the counts are |
+| Confidence interval | No method named | Cluster bootstrap that resamples whole days, not single repositories |
+| Cross-validation | Stratified folds grouped by creation day | The same, and results from plain stratified folds are reported next to it |
+| Ward clustering and silhouette | All rows | A random subsample of 5,000 rows, drawn with seed 42, if all rows need too much memory. The report will say where it is used |
+
+The question, population, target, thresholds, seed, order of days, predictors and hypothesis test stay the same. The first 14 days are kept and are not downloaded again.
+
+### Why
+
+1. **Too few clusters for age.** Repositories created on the same day have the same age, so 14 days give only 14 distinct ages.
+2. **A small high band.** With 150 high repositories, a 20% test set holds only about 30 of them.
+3. **A stopping rule tied to the target.** Collection stopped on the day that brought the number of high repositories to the minimum, which can inflate their estimated share. A fixed number of days avoids this.
+
+### What was known at this point
+
+- The decision was based on the number of days and on the class counts, and on nothing else.
+- The raw table had also been checked for validity: row counts, missing values, value ranges, description lengths, and counts by year, owner type and license.
+- No relationship between a predictor and the target had been examined. No exploratory analysis, statistical test or model had been run.
+- Sixty days was already the upper limit of the original plan, and the list of days was already public. The new days could not be chosen to favour a result.
+
+### Added limitation: repositories form clusters by day
+
+Repositories created on the same day share their age and the events of that day, and some may share an owner. They are not independent, so the data hold less information than the number of rows suggests. Intervals and validation therefore work with whole days.
