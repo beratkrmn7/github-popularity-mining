@@ -6,6 +6,7 @@ Field names in the "API source" column refer to one element of `items` in its re
 ## 1. Raw table: `data/raw/repositories_raw.csv`
 
 One row is one repository as returned by the API. Rows are kept exactly as received, so a repository would appear twice if the API returned it twice.
+A row can also hold fewer than 10 stars, although the query asks for 10 or more. [COLLECTION_LOG.md](COLLECTION_LOG.md), section 5, lists these rows and explains the likely reason.
 An empty cell means that the API returned `null`. Times are UTC in ISO 8601 format. Booleans are `True` or `False`.
 
 | Field | Type | Unit | Meaning | API source | Role |
@@ -60,7 +61,7 @@ One row is one HTTP attempt, including failed ones.
 
 ## 4. Run metadata: `data/raw/collection_metadata.json`
 
-Endpoint, API version, query template, seed, all drawn days, stopping rule, software versions, SHA-256 of the raw table, sample size by band, and one summary per collected day.
+Endpoint, API version, query template, seed, all drawn days, software versions, SHA-256 of the raw table, sample size by band, rows received with fewer than 10 stars, and one summary per collected day.
 
 ## Definitions checked in the GitHub documentation
 
