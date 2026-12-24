@@ -2,8 +2,8 @@
 
 Repositories created on the same day are not independent, so uncertainty comes from a cluster
 bootstrap that resamples whole days (docs/PROPOSAL.md, Amendments 1 and 2). Star counts are first
-tabulated by day and owner type. A resample is then a sum of tables, which gives the same result as
-copying the rows and is much faster.
+tabulated by day and owner type. A resample is then a weighted sum of tables, which gives the same
+result as copying the rows and is much faster.
 """
 
 from __future__ import annotations
@@ -44,7 +44,10 @@ def effects(counts: np.ndarray, stars: np.ndarray) -> tuple[float, float]:
 
     ``counts`` has one row per owner type. Both effects are positive when organizations have more.
     """
-    organization, user = counts / counts.sum(axis=1, keepdims=True)
+    group_sizes = counts.sum(axis=1, keepdims=True)
+    if not group_sizes.all():
+        raise ValueError("Both owner types are needed to compare them.")
+    organization, user = counts / group_sizes
     user_below = np.cumsum(user) - user
     user_above = 1 - np.cumsum(user)
     rank_biserial = organization @ (user_below - user_above)
@@ -57,7 +60,9 @@ def cluster_bootstrap(counts: StarCounts, n_resamples: int, seed: int) -> np.nda
     rng = np.random.default_rng(seed)
     n_days = len(counts.by_day)
     draws = (rng.integers(0, n_days, n_days) for _ in range(n_resamples))
-    return np.array([effects(counts.by_day[days].sum(axis=0), counts.stars) for days in draws])
+    times_drawn = (np.bincount(days, minlength=n_days).astype(float) for days in draws)
+    resampled = (np.tensordot(times, counts.by_day, axes=1) for times in times_drawn)
+    return np.array([effects(resample, counts.stars) for resample in resampled])
 
 
 def compare_owner_types(table: pd.DataFrame, n_resamples: int = N_RESAMPLES) -> pd.Series:

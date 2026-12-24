@@ -87,3 +87,10 @@ def test_result_holds_group_sizes_test_and_intervals(table):
     assert result["n_organization"] + result["n_user"] == len(table)
     assert result["rank_biserial_low"] < result["rank_biserial"] < result["rank_biserial_high"]
     assert 0 <= result["p_value"] <= 1
+
+
+def test_missing_owner_type_stops_the_comparison(table):
+    counts = count_stars(table[table["owner_type"] == "User"])
+
+    with pytest.raises(ValueError, match="Both owner types"):
+        effects(counts.by_day.sum(axis=0), counts.stars)
