@@ -39,7 +39,7 @@ def test_every_block_of_seven_days_covers_every_year():
         assert Counter(day.year for day in days[start : start + 7]) == Counter(range(2019, 2026))
 
 
-def test_a_shorter_draw_uses_the_same_block_order():
+def test_the_draw_depends_only_on_the_seed():
     assert draw_days(7, seed=3) == draw_days(7, seed=3)
     assert draw_days(7, seed=3) != draw_days(7, seed=4)
 
