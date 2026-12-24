@@ -163,6 +163,7 @@ The question, population, target, thresholds, seed, order of days, predictors an
 ### What was known at this point
 
 - The decision was based on the number of days and on the class counts, and on nothing else.
+- _Clarification added after this amendment was committed:_ the class counts were also visible per day, because the collection log listed the number of high repositories for each of the 14 days.
 - The raw table had also been checked for validity: row counts, missing values, value ranges, description lengths, and counts by year, owner type and license.
 - No relationship between a predictor and the target had been examined. No exploratory analysis, statistical test or model had been run.
 - Sixty days was already the upper limit of the original plan, and the list of days was already public. The new days could not be chosen to favour a result.
