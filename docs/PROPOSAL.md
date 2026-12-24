@@ -3,7 +3,7 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
-> **Amended on 2026-12-24.** The sample is now a fixed 60 days. See [Amendment 1](#amendment-1-2026-12-24) at the end. The original text below is unchanged.
+> **Amended twice on 2026-12-24.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). The original text below is unchanged.
 
 ## 1. Research question
 
@@ -171,3 +171,54 @@ The question, population, target, thresholds, seed, order of days, predictors an
 ### Added limitation: repositories form clusters by day
 
 Repositories created on the same day share their age and the events of that day, and some may share an owner. They are not independent, so the data hold less information than the number of rows suggests. Intervals and validation therefore work with whole days.
+
+## Amendment 2 (2026-12-24)
+
+Committed before the cleaned table, the train/test split and any exploratory analysis exist. The sections above stay unchanged.
+
+The question, population, target, thresholds, sample, predictors, hypothesis test and main metric stay the same. This amendment fixes details that the plan left open.
+
+### Split
+
+| Topic | Rule |
+|---|---|
+| Timing | The split is made before exploratory analysis, and the list of days is stored in `data/processed/split_days.csv` |
+| Method | `StratifiedGroupKFold` with five folds, shuffling and seed 42, grouped by creation day. The first fold is the test set, whatever it looks like |
+| Decisions that learn from data | Feature selection, transformations and merging of categories use the training days only |
+| Whole sample | Descriptive statistics, the planned hypothesis test and the planned confidence interval use all 60 days |
+
+### Cleaning
+
+| Topic | Rule |
+|---|---|
+| `age_days`, `days_since_push` | Difference between UTC calendar dates, in whole days. With fractions of a day, almost every repository would have its own age, and the 60 day clusters would be hidden |
+| Empty license | Becomes `No license`. GitHub found no license file, which is an observation and not a missing value. `NOASSERTION` stays separate, because there a license exists |
+| Empty language | Becomes `None detected`, for the same reason |
+| `Vim script`, `Vim Script` | Unified as `Vim Script`, the current name |
+| `pushed_at` before `created_at` | The row stays and is marked with `pushed_before_created` |
+| Repositories that look empty | Marked with `is_empty_like`: at most 1 KB, no language, license, topic or description, and owned by a user. They stay in the data. The main results are given with and without them. The mark is never a predictor |
+| Extreme values | Kept. No row is removed because a value is unusual |
+
+### Preparation for models
+
+| Topic | Rule |
+|---|---|
+| `size_kb`, `description_length` | `log1p` |
+| Other numeric predictors | `log1p` if it brings the skewness on the training days closer to zero, otherwise unchanged |
+| Rare levels of `language` and `license` | Levels with less than 1% of the training rows are merged. The encoder learns them inside each training fold |
+| Predictors without variation | Dropped if one value covers more than 99% of the training rows |
+
+**Why 1%.** The high band holds 1.7% of the repositories. A level with 1% of about 30,000 training rows has about 300 rows and is expected to hold about five high repositories. Below that, the band shares of a level are mostly noise.
+
+### Inference
+
+The p-value of the Mann-Whitney U test assumes independent rows, and repositories created on the same day are not independent. Two things are added:
+
+- A 95% interval for the rank-biserial correlation from a cluster bootstrap that resamples whole days: 10,000 resamples, seed 42, percentile method. The interval for the difference in high shares uses the same resamples.
+- The conclusion rests on the size of the effect and its interval, not on the p-value.
+
+### What was known at this point
+
+- These rules come from checks of validity: value ranges, empty cells, spelling of categories, order of dates, and groups of rows that look alike.
+- Band counts by year and by day were known from the collection log.
+- At this commit, the repository contains no plot, test or model that relates a predictor to the target.
