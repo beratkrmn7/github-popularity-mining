@@ -67,11 +67,6 @@
     "2019-12-13",
     "2025-02-05"
   ],
-  "stopping_rule": {
-    "min_records": 5000,
-    "min_high": 150,
-    "max_days": 60
-  },
   "software": {
     "python": "3.12.2",
     "requests": "2.34.2",
@@ -79,19 +74,23 @@
   },
   "raw_table": {
     "file": "repositories_raw.csv",
-    "rows": 8606,
-    "sha256": "52770d972c2ddd2ce7f8e5f578fc53f8f74c11e85706ec280645baea472390ee"
+    "rows": 37794,
+    "sha256": "e3a3d86ecf242dcc2cb85563351c7fea5dc54a74cf775384578e52ff1d257705"
   },
   "sample": {
-    "distinct_repositories": 8605,
+    "distinct_repositories": 37793,
     "bands": {
-      "low": 7345,
-      "medium": 1110,
-      "high": 150
+      "low": 32223,
+      "medium": 4944,
+      "high": 626
     },
-    "below_star_floor": 1,
-    "days_collected": 14,
-    "quota_met": true
+    "below_star_floor": [
+      {
+        "day": "2022-08-18",
+        "stars": 9
+      }
+    ],
+    "days_collected": 60
   },
   "days": [
     {
@@ -102,7 +101,7 @@
       "rows": 498,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 498,
       "high": 13
     },
     {
@@ -113,7 +112,7 @@
       "rows": 541,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 541,
       "high": 12
     },
     {
@@ -124,7 +123,7 @@
       "rows": 689,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 689,
       "high": 8
     },
     {
@@ -135,7 +134,7 @@
       "rows": 612,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 612,
       "high": 12
     },
     {
@@ -146,7 +145,7 @@
       "rows": 541,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 541,
       "high": 11
     },
     {
@@ -157,7 +156,7 @@
       "rows": 513,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 513,
       "high": 5
     },
     {
@@ -168,7 +167,7 @@
       "rows": 790,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 790,
       "high": 17
     },
     {
@@ -179,7 +178,7 @@
       "rows": 580,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 579,
       "high": 6
     },
     {
@@ -190,7 +189,7 @@
       "rows": 576,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 576,
       "high": 2
     },
     {
@@ -201,7 +200,7 @@
       "rows": 475,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 475,
       "high": 8
     },
     {
@@ -212,7 +211,7 @@
       "rows": 553,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 553,
       "high": 8
     },
     {
@@ -223,7 +222,7 @@
       "rows": 761,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 761,
       "high": 16
     },
     {
@@ -234,7 +233,7 @@
       "rows": 658,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 658,
       "high": 8
     },
     {
@@ -245,8 +244,514 @@
       "rows": 819,
       "repeated": 0,
       "missing": 0,
-      "incomplete_results": false,
+      "repositories": 819,
       "high": 24
+    },
+    {
+      "day": "2020-10-29",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 659,
+      "rows": 659,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 659,
+      "high": 15
+    },
+    {
+      "day": "2024-05-15",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 743,
+      "rows": 743,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 743,
+      "high": 8
+    },
+    {
+      "day": "2021-01-14",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 736,
+      "rows": 736,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 736,
+      "high": 11
+    },
+    {
+      "day": "2019-01-13",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 562,
+      "rows": 562,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 562,
+      "high": 14
+    },
+    {
+      "day": "2023-04-21",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 662,
+      "rows": 662,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 662,
+      "high": 9
+    },
+    {
+      "day": "2022-10-29",
+      "time_ranges": 1,
+      "pages": 5,
+      "total_count": 453,
+      "rows": 453,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 453,
+      "high": 4
+    },
+    {
+      "day": "2025-11-18",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 556,
+      "rows": 556,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 556,
+      "high": 9
+    },
+    {
+      "day": "2020-08-04",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 787,
+      "rows": 787,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 787,
+      "high": 17
+    },
+    {
+      "day": "2022-05-23",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 651,
+      "rows": 651,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 651,
+      "high": 7
+    },
+    {
+      "day": "2024-01-23",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 641,
+      "rows": 641,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 641,
+      "high": 9
+    },
+    {
+      "day": "2021-10-15",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 640,
+      "rows": 640,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 640,
+      "high": 5
+    },
+    {
+      "day": "2023-06-22",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 577,
+      "rows": 577,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 577,
+      "high": 11
+    },
+    {
+      "day": "2019-05-21",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 680,
+      "rows": 680,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 680,
+      "high": 13
+    },
+    {
+      "day": "2025-11-13",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 543,
+      "rows": 543,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 543,
+      "high": 13
+    },
+    {
+      "day": "2025-07-05",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 511,
+      "rows": 511,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 511,
+      "high": 4
+    },
+    {
+      "day": "2019-05-06",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 737,
+      "rows": 737,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 737,
+      "high": 9
+    },
+    {
+      "day": "2020-01-17",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 643,
+      "rows": 643,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 643,
+      "high": 7
+    },
+    {
+      "day": "2024-08-23",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 501,
+      "rows": 501,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 501,
+      "high": 9
+    },
+    {
+      "day": "2023-02-22",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 658,
+      "rows": 658,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 658,
+      "high": 12
+    },
+    {
+      "day": "2021-04-12",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 750,
+      "rows": 750,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 750,
+      "high": 14
+    },
+    {
+      "day": "2022-01-04",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 666,
+      "rows": 666,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 666,
+      "high": 11
+    },
+    {
+      "day": "2019-04-25",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 708,
+      "rows": 708,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 708,
+      "high": 22
+    },
+    {
+      "day": "2020-01-16",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 641,
+      "rows": 641,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 641,
+      "high": 13
+    },
+    {
+      "day": "2023-02-17",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 729,
+      "rows": 729,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 729,
+      "high": 10
+    },
+    {
+      "day": "2021-11-29",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 646,
+      "rows": 646,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 646,
+      "high": 10
+    },
+    {
+      "day": "2025-10-23",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 596,
+      "rows": 596,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 596,
+      "high": 6
+    },
+    {
+      "day": "2024-10-01",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 563,
+      "rows": 563,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 563,
+      "high": 3
+    },
+    {
+      "day": "2022-03-23",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 650,
+      "rows": 650,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 650,
+      "high": 11
+    },
+    {
+      "day": "2024-03-04",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 722,
+      "rows": 722,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 722,
+      "high": 11
+    },
+    {
+      "day": "2022-12-24",
+      "time_ranges": 1,
+      "pages": 4,
+      "total_count": 393,
+      "rows": 393,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 393,
+      "high": 4
+    },
+    {
+      "day": "2020-02-17",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 713,
+      "rows": 713,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 713,
+      "high": 18
+    },
+    {
+      "day": "2021-12-26",
+      "time_ranges": 1,
+      "pages": 5,
+      "total_count": 427,
+      "rows": 427,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 427,
+      "high": 8
+    },
+    {
+      "day": "2019-03-13",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 744,
+      "rows": 744,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 744,
+      "high": 12
+    },
+    {
+      "day": "2025-04-09",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 631,
+      "rows": 631,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 631,
+      "high": 10
+    },
+    {
+      "day": "2023-07-14",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 639,
+      "rows": 639,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 639,
+      "high": 10
+    },
+    {
+      "day": "2024-07-12",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 598,
+      "rows": 598,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 598,
+      "high": 6
+    },
+    {
+      "day": "2023-02-19",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 551,
+      "rows": 551,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 551,
+      "high": 14
+    },
+    {
+      "day": "2022-08-05",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 598,
+      "rows": 598,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 598,
+      "high": 11
+    },
+    {
+      "day": "2025-12-27",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 534,
+      "rows": 534,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 534,
+      "high": 4
+    },
+    {
+      "day": "2020-04-21",
+      "time_ranges": 1,
+      "pages": 10,
+      "total_count": 921,
+      "rows": 921,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 921,
+      "high": 19
+    },
+    {
+      "day": "2019-02-22",
+      "time_ranges": 1,
+      "pages": 8,
+      "total_count": 733,
+      "rows": 733,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 733,
+      "high": 17
+    },
+    {
+      "day": "2021-10-07",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 620,
+      "rows": 620,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 620,
+      "high": 13
+    },
+    {
+      "day": "2023-07-03",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 582,
+      "rows": 582,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 582,
+      "high": 6
+    },
+    {
+      "day": "2022-06-24",
+      "time_ranges": 1,
+      "pages": 6,
+      "total_count": 563,
+      "rows": 563,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 563,
+      "high": 9
+    },
+    {
+      "day": "2019-12-13",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 636,
+      "rows": 636,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 636,
+      "high": 8
+    },
+    {
+      "day": "2025-02-05",
+      "time_ranges": 1,
+      "pages": 7,
+      "total_count": 694,
+      "rows": 694,
+      "repeated": 0,
+      "missing": 0,
+      "repositories": 694,
+      "high": 10
     }
   ]
 }
