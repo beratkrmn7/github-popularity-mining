@@ -1,0 +1,1583 @@
+{
+ "values": {
+  "anomaly_agreement:1.0:jaccard_by_chance|.3f": "0.005",
+  "anomaly_agreement:1.0:jaccard|.2f": "0.09",
+  "anomaly_check:isolation_forest:flagged_percent|.1f": "0.5",
+  "anomaly_check:lof:flagged_percent|.1f": "9.7",
+  "anomaly_groups:extreme_in_one_value_percent:all isolation_forest|.0f": "95",
+  "anomaly_patterns:more forks than stars:all_repositories|.0f": "4",
+  "anomaly_patterns:more forks than stars:lof|.0f": "40",
+  "anomaly_summary.json:empty_like_flagged.isolation_forest|,.0f": "0",
+  "anomaly_summary.json:empty_like_flagged.lof|,.0f": "4",
+  "anomaly_summary.json:flagged.lof|,.0f": "378",
+  "anomaly_summary.json:flagged_by_both|,.0f": "65",
+  "anomaly_summary.json:largest_group_of_identical_rows|,.0f": "43",
+  "anomaly_summary.json:without_forks.median_stars_of_lof_flags|,.0f": "55",
+  "clustering_k:4:bootstrap_ari_median|.2f": "0.93",
+  "clustering_k:4:seed_ari_min|.2f": "0.51",
+  "clustering_k:4:silhouette|.2f": "0.26",
+  "clustering_k:4:ward_ari|.2f": "0.63",
+  "clustering_sensitivity:scaled by median and IQR:ari_with_main_result|.2f": "0.90",
+  "clustering_sensitivity:two-level columns added:ari_with_main_result|.2f": "0.45",
+  "clustering_sensitivity:without empty-like rows:ari_with_main_result|.2f": "0.99",
+  "clustering_sensitivity:without n_topics:ari_with_main_result|.2f": "0.45",
+  "clustering_summary.json:k|,.0f": "4",
+  "clustering_summary.json:share_placed_by_zero_rule|.0%": "72%",
+  "cv_by_year:2019:macro_f1|.2f": "0.45",
+  "cv_by_year:2025:macro_f1|.2f": "0.39",
+  "cv_summary:logistic_regression:ap_high_mean|.3f": "0.136",
+  "cv_summary:logistic_regression:recall_high_mean|.0%": "68%",
+  "cv_summary:random_forest/plain:macro_f1_mean|.3f": "0.430",
+  "cv_summary:random_forest/without_push:ap_high_mean|.3f": "0.099",
+  "cv_summary:random_forest/without_push:macro_f1_mean|.3f": "0.404",
+  "cv_summary:random_forest:macro_f1_mean|.3f": "0.430",
+  "cv_without_empty_like:without empty-like:macro_f1|.2f": "0.43",
+  "descriptives_all:stars:mean|,.0f": "132",
+  "descriptives_all:stars:median|,.0f": "23",
+  "facts:always_low_macro_f1|.2f": "0.31",
+  "facts:always_low_macro_f1|.3f": "0.308",
+  "facts:days_2025_test|,.0f": "5",
+  "facts:days_2025|,.0f": "9",
+  "facts:days_test|,.0f": "12",
+  "facts:days_train|,.0f": "48",
+  "facts:days|,.0f": "60",
+  "facts:empty_language_percent|.1f": "10.3",
+  "facts:empty_license_percent|.1f": "41.8",
+  "facts:empty_like|,.0f": "261",
+  "facts:folds|,.0f": "15",
+  "facts:forest_ahead_folds|,.0f": "11",
+  "facts:forest_ahead_mean|.3f": "0.008",
+  "facts:forest_ahead_sd|.3f": "0.014",
+  "facts:forest_seed_jaccard_max|.2f": "0.95",
+  "facts:forest_seed_jaccard_min|.2f": "0.89",
+  "facts:high_percent|.1f": "1.7",
+  "facts:high_test_percent|.1f": "1.6",
+  "facts:high_test|,.0f": "121",
+  "facts:high|,.0f": "626",
+  "facts:large_increase_found_isolation_forest|.1f": "0.4",
+  "facts:large_increase_found_lof|.0f": "68",
+  "facts:largest_day|,.0f": "921",
+  "facts:linear_wrong_per_correct|,.0f": "15",
+  "facts:lof_jaccard_200_neighbours|.2f": "0.67",
+  "facts:lof_jaccard_50_neighbours|.2f": "0.65",
+  "facts:low_percent|.1f": "85.3",
+  "facts:medium_percent|.1f": "13.1",
+  "facts:no_description_train_percent|.0f": "16",
+  "facts:no_topics_train_percent|.0f": "60",
+  "facts:organization_percent|.1f": "26.1",
+  "facts:pca_both_percent|.0f": "60",
+  "facts:pushed_before_created|,.0f": "133",
+  "facts:python_percent|.1f": "22.7",
+  "facts:raw_below_10_stars|,.0f": "1",
+  "facts:requests_failed|,.0f": "0",
+  "facts:requests|,.0f": "407",
+  "facts:rows_per_day|,.0f": "630",
+  "facts:rows_raw|,.0f": "37,794",
+  "facts:rows_test|,.0f": "7,545",
+  "facts:rows_train|,.0f": "30,248",
+  "facts:rows|,.0f": "37,793",
+  "facts:settings_tried|,.0f": "38",
+  "facts:small_exchanges_percent|.0f": "58",
+  "facts:smallest_day|,.0f": "393",
+  "facts:stars_of_removed_row|,.0f": "9",
+  "facts:test_ap_over_share|.1f": "6.6",
+  "facts:test_wrong_per_correct|.1f": "6.7",
+  "facts:ward_best_k|,.0f": "3",
+  "medians_by_band_training_days:high:days_since_push|,.0f": "64",
+  "medians_by_band_training_days:low:days_since_push|,.0f": "1,025",
+  "outliers:log1p(size_kb):n_high|,.0f": "24",
+  "outliers:size_kb:n_high|,.0f": "6,080",
+  "outliers:stars:flagged_percent|.0f": "13",
+  "outliers:stars:n_high|,.0f": "5,056",
+  "owner_type_comparison:difference:all repositories|.1%": "1.5%",
+  "owner_type_comparison:difference_high:all repositories|.1%": "1.9%",
+  "owner_type_comparison:difference_low:all repositories|.1%": "1.1%",
+  "owner_type_comparison:high_share_organization:all repositories|.1%": "2.8%",
+  "owner_type_comparison:high_share_user:all repositories|.1%": "1.3%",
+  "owner_type_comparison:median_organization:all repositories|,.0f": "27",
+  "owner_type_comparison:median_user:all repositories|,.0f": "22",
+  "owner_type_comparison:rank_biserial:all repositories|.3f": "0.114",
+  "owner_type_comparison:rank_biserial_high:all repositories|.3f": "0.125",
+  "owner_type_comparison:rank_biserial_low:all repositories|.3f": "0.104",
+  "owner_type_comparison:u_statistic:all repositories|,.0f": "153,630,849",
+  "permutation_importance_summary:days_since_push:mean|.3f": "0.048",
+  "permutation_importance_summary:size_kb:mean|.3f": "0.020",
+  "skewness:size_kb:after log1p|.2f": "0.03",
+  "spearman_training_days:days_since_push:stars|.2f": "−0.18",
+  "spearman_training_days:forks:stars|.2f": "0.63",
+  "spearman_training_days:open_issues:stars|.2f": "0.35",
+  "test_high_band_errors:false negative (high, missed):median_days_since_push|.0f": "144",
+  "test_high_band_errors:false negative (high, missed):repositories|,.0f": "94",
+  "test_high_band_errors:false positive (not high, flagged):median_days_since_push|,.0f": "2",
+  "test_high_band_errors:false positive (not high, flagged):median_stars|.0f": "50",
+  "test_high_band_errors:false positive (not high, flagged):repositories|,.0f": "180",
+  "test_high_band_errors:true positive (high, found):median_days_since_push|,.0f": "1",
+  "test_scores:ap_high:value|.3f": "0.106",
+  "test_scores:macro_f1:high|.3f": "0.436",
+  "test_scores:macro_f1:low|.3f": "0.405",
+  "test_scores:macro_f1:value|.2f": "0.42",
+  "test_scores:macro_f1:value|.3f": "0.421",
+  "test_scores:precision_high:value|.0%": "13%",
+  "test_scores:recall_high:value|.0%": "22%"
+ },
+ "tables": {
+  "descriptives": [
+   [
+    "Mean",
+    "1,691",
+    "988",
+    "51,758",
+    "2.47",
+    "70.4",
+    "132",
+    "25.6",
+    "6.79"
+   ],
+   [
+    "Median",
+    "1,676",
+    "892",
+    "1,398",
+    "0",
+    "51",
+    "23",
+    "5",
+    "1"
+   ],
+   [
+    "Mode",
+    "2,438",
+    "0",
+    "0",
+    "0",
+    "0",
+    "10",
+    "0",
+    "0"
+   ],
+   [
+    "Variance",
+    "576,864",
+    "638,737",
+    "5.13×10¹¹",
+    "16.4",
+    "771,492",
+    "1,356,438",
+    "81,464",
+    "2,377"
+   ],
+   [
+    "Std. deviation",
+    "760",
+    "799",
+    "715,985",
+    "4.05",
+    "878",
+    "1,165",
+    "285",
+    "48.8"
+   ],
+   [
+    "Minimum",
+    "362",
+    "0",
+    "0",
+    "0",
+    "0",
+    "10",
+    "0",
+    "0"
+   ],
+   [
+    "First quartile",
+    "1,066",
+    "267",
+    "156",
+    "0",
+    "25",
+    "14",
+    "2",
+    "0"
+   ],
+   [
+    "Third quartile",
+    "2,438",
+    "1,511",
+    "11,775",
+    "4",
+    "84",
+    "53",
+    "13",
+    "4"
+   ],
+   [
+    "Maximum",
+    "2,902",
+    "3,148",
+    "9.75×10⁷",
+    "20",
+    "131,615",
+    "85,004",
+    "46,006",
+    "5,816"
+   ],
+   [
+    "IQR",
+    "1,372",
+    "1,244",
+    "11,619",
+    "4",
+    "59",
+    "39",
+    "11",
+    "4"
+   ],
+   [
+    "Skewness",
+    "−0.05",
+    "0.55",
+    "87.8",
+    "2.00",
+    "134",
+    "38.8",
+    "115",
+    "58.8"
+   ],
+   [
+    "Excess kurtosis",
+    "−1.12",
+    "−0.67",
+    "10,350",
+    "4.10",
+    "18,614",
+    "2,103",
+    "17,922",
+    "5,804"
+   ],
+   [
+    "CV (%)",
+    "44.9",
+    "80.9",
+    "1,383",
+    "164",
+    "1,248",
+    "881",
+    "1,117",
+    "718"
+   ]
+  ],
+  "frequencies": [
+   [
+    "language",
+    "Python",
+    "8,571",
+    "22.7"
+   ],
+   [
+    "language",
+    "None detected",
+    "3,897",
+    "10.3"
+   ],
+   [
+    "language",
+    "JavaScript",
+    "3,464",
+    "9.2"
+   ],
+   [
+    "language",
+    "TypeScript",
+    "3,227",
+    "8.5"
+   ],
+   [
+    "language",
+    "C++",
+    "1,749",
+    "4.6"
+   ],
+   [
+    "language",
+    "Jupyter Notebook",
+    "1,690",
+    "4.5"
+   ],
+   [
+    "language",
+    "Java",
+    "1,423",
+    "3.8"
+   ],
+   [
+    "language",
+    "Go",
+    "1,362",
+    "3.6"
+   ],
+   [
+    "language",
+    "C#",
+    "1,244",
+    "3.3"
+   ],
+   [
+    "language",
+    "HTML",
+    "1,172",
+    "3.1"
+   ],
+   [
+    "language",
+    "Rust",
+    "1,114",
+    "2.9"
+   ],
+   [
+    "language",
+    "C",
+    "1,093",
+    "2.9"
+   ],
+   [
+    "language",
+    "Shell",
+    "893",
+    "2.4"
+   ],
+   [
+    "language",
+    "PHP",
+    "669",
+    "1.8"
+   ],
+   [
+    "language",
+    "Kotlin",
+    "587",
+    "1.6"
+   ],
+   [
+    "language",
+    "Dart",
+    "487",
+    "1.3"
+   ],
+   [
+    "language",
+    "Swift",
+    "447",
+    "1.2"
+   ],
+   [
+    "language",
+    "CSS",
+    "381",
+    "1.0"
+   ],
+   [
+    "language",
+    "Other (244 levels)",
+    "4,323",
+    "11.4"
+   ],
+   [
+    "license",
+    "No license",
+    "15,792",
+    "41.8"
+   ],
+   [
+    "license",
+    "MIT",
+    "11,459",
+    "30.3"
+   ],
+   [
+    "license",
+    "Apache-2.0",
+    "3,481",
+    "9.2"
+   ],
+   [
+    "license",
+    "GPL-3.0",
+    "2,433",
+    "6.4"
+   ],
+   [
+    "license",
+    "NOASSERTION",
+    "1,936",
+    "5.1"
+   ],
+   [
+    "license",
+    "BSD-3-Clause",
+    "544",
+    "1.4"
+   ],
+   [
+    "license",
+    "AGPL-3.0",
+    "532",
+    "1.4"
+   ],
+   [
+    "license",
+    "Other (37 levels)",
+    "1,616",
+    "4.3"
+   ]
+  ],
+  "normality": [
+   [
+    "age_days",
+    "−0.09",
+    "−1.04",
+    "8,909",
+    "< 0.001",
+    "100"
+   ],
+   [
+    "days_since_push",
+    "0.46",
+    "−0.74",
+    "2,940",
+    "< 0.001",
+    "100"
+   ],
+   [
+    "log1p(size_kb)",
+    "0.03",
+    "−0.49",
+    "546",
+    "< 0.001",
+    "70"
+   ],
+   [
+    "log1p(n_topics)",
+    "0.78",
+    "−0.98",
+    "8,731",
+    "< 0.001",
+    "100"
+   ],
+   [
+    "log1p(description_length)",
+    "−1.27",
+    "0.55",
+    "5,300",
+    "< 0.001",
+    "100"
+   ]
+  ],
+  "outliers": [
+   [
+    "age_days",
+    "−992.0",
+    "4,496.0",
+    "0",
+    "0",
+    "0.0"
+   ],
+   [
+    "days_since_push",
+    "−1,599.0",
+    "3,377.0",
+    "0",
+    "0",
+    "0.0"
+   ],
+   [
+    "size_kb",
+    "−17,272.5",
+    "29,203.5",
+    "0",
+    "6,080",
+    "16.1"
+   ],
+   [
+    "n_topics",
+    "−6.0",
+    "10.0",
+    "0",
+    "2,081",
+    "5.5"
+   ],
+   [
+    "description_length",
+    "−63.5",
+    "172.5",
+    "0",
+    "1,936",
+    "5.1"
+   ],
+   [
+    "stars",
+    "−44.5",
+    "111.5",
+    "0",
+    "5,056",
+    "13.4"
+   ],
+   [
+    "forks",
+    "−14.5",
+    "29.5",
+    "0",
+    "4,550",
+    "12.0"
+   ],
+   [
+    "open_issues",
+    "−6.0",
+    "10.0",
+    "0",
+    "4,478",
+    "11.8"
+   ],
+   [
+    "log1p(size_kb)",
+    "−1.4",
+    "15.9",
+    "0",
+    "24",
+    "0.1"
+   ],
+   [
+    "log1p(n_topics)",
+    "−2.4",
+    "4.0",
+    "0",
+    "0",
+    "0.0"
+   ],
+   [
+    "log1p(description_length)",
+    "1.5",
+    "6.2",
+    "6,117",
+    "39",
+    "16.3"
+   ]
+  ],
+  "features": [
+   [
+    "age_days",
+    "numeric",
+    "scaled"
+   ],
+   [
+    "days_since_push",
+    "numeric",
+    "scaled"
+   ],
+   [
+    "size_kb",
+    "numeric",
+    "log1p, then scaled"
+   ],
+   [
+    "n_topics",
+    "numeric",
+    "log1p, then scaled"
+   ],
+   [
+    "description_length",
+    "numeric",
+    "log1p, then scaled"
+   ],
+   [
+    "language",
+    "categorical",
+    "one-hot, 235 rare levels merged"
+   ],
+   [
+    "license",
+    "categorical",
+    "one-hot, 36 rare levels merged"
+   ],
+   [
+    "owner_type",
+    "categorical",
+    "one-hot, reference: User"
+   ],
+   [
+    "has_homepage",
+    "categorical",
+    "one-hot, reference: False"
+   ],
+   [
+    "has_wiki",
+    "categorical",
+    "one-hot, reference: False"
+   ]
+  ],
+  "clusters": [
+   [
+    "1",
+    "Documented, with topics",
+    "9,072 (30%)",
+    "1,706",
+    "536",
+    "2.6",
+    "6",
+    "67",
+    "25",
+    "43"
+   ],
+   [
+    "2",
+    "Younger, without topics",
+    "8,819 (29%)",
+    "1,374",
+    "537",
+    "1.7",
+    "0",
+    "56",
+    "39",
+    "16"
+   ],
+   [
+    "3",
+    "Old and inactive",
+    "7,750 (26%)",
+    "2,568",
+    "2,002",
+    "0.5",
+    "0",
+    "52",
+    "51",
+    "13"
+   ],
+   [
+    "4",
+    "Without description",
+    "4,607 (15%)",
+    "1,461",
+    "996",
+    "0.8",
+    "0",
+    "0",
+    "64",
+    "7"
+   ]
+  ],
+  "cluster_scores": [
+   [
+    "2",
+    "118,423",
+    "0.21",
+    "0.21",
+    "0.82",
+    "0.04",
+    "0.79",
+    "0.59",
+    "0.04"
+   ],
+   [
+    "3",
+    "93,759",
+    "0.25",
+    "0.25",
+    "0.33",
+    "0.28",
+    "0.91",
+    "0.35",
+    "0.27"
+   ],
+   [
+    "4",
+    "76,745",
+    "0.26",
+    "0.23",
+    "1.00",
+    "0.51",
+    "0.93",
+    "0.86",
+    "0.63"
+   ],
+   [
+    "5",
+    "69,599",
+    "0.23",
+    "0.23",
+    "0.69",
+    "0.55",
+    "0.56",
+    "0.50",
+    "0.48"
+   ],
+   [
+    "6",
+    "62,784",
+    "0.24",
+    "0.20",
+    "0.89",
+    "0.45",
+    "0.82",
+    "0.61",
+    "0.54"
+   ],
+   [
+    "7",
+    "58,437",
+    "0.24",
+    "0.17",
+    "0.72",
+    "0.50",
+    "0.69",
+    "0.53",
+    "0.54"
+   ],
+   [
+    "8",
+    "54,229",
+    "0.24",
+    "0.18",
+    "0.65",
+    "0.47",
+    "0.70",
+    "0.49",
+    "0.48"
+   ],
+   [
+    "9",
+    "50,214",
+    "0.23",
+    "0.17",
+    "0.70",
+    "0.49",
+    "0.67",
+    "0.44",
+    "0.55"
+   ],
+   [
+    "10",
+    "46,992",
+    "0.23",
+    "0.18",
+    "0.71",
+    "0.48",
+    "0.70",
+    "0.46",
+    "0.55"
+   ]
+  ],
+  "cluster_sensitivity": [
+   [
+    "Two-level columns added",
+    "0.45"
+   ],
+   [
+    "Scaled by median and IQR",
+    "0.90"
+   ],
+   [
+    "Without empty-like rows",
+    "0.99"
+   ],
+   [
+    "Without age_days",
+    "0.71"
+   ],
+   [
+    "Without days_since_push",
+    "0.67"
+   ],
+   [
+    "Without size_kb",
+    "0.92"
+   ],
+   [
+    "Without n_topics",
+    "0.45"
+   ],
+   [
+    "Without description_length",
+    "0.59"
+   ]
+  ],
+  "comparison": [
+   [
+    "Always “low”",
+    "0.306 ± 0.001",
+    "0.851 ± 0.006",
+    "0.782 ± 0.008",
+    "0.00",
+    "0.00",
+    "0.017 ± 0.002",
+    "–"
+   ],
+   [
+    "Random guess by share",
+    "0.334 ± 0.005",
+    "0.749 ± 0.004",
+    "0.746 ± 0.006",
+    "0.02",
+    "0.02",
+    "0.017 ± 0.002",
+    "–"
+   ],
+   [
+    "Logistic regression",
+    "0.364 ± 0.008",
+    "0.600 ± 0.018",
+    "0.675 ± 0.015",
+    "0.06",
+    "0.68",
+    "0.136 ± 0.030",
+    "0.2"
+   ],
+   [
+    "Random forest",
+    "0.430 ± 0.010",
+    "0.712 ± 0.012",
+    "0.745 ± 0.009",
+    "0.14",
+    "0.27",
+    "0.136 ± 0.028",
+    "1.4"
+   ],
+   [
+    "Gradient boosting",
+    "0.422 ± 0.015",
+    "0.739 ± 0.012",
+    "0.758 ± 0.008",
+    "0.18",
+    "0.15",
+    "0.105 ± 0.018",
+    "4.8"
+   ]
+  ],
+  "band_scores": [
+   [
+    "Always “low”",
+    "low",
+    "0.85 ± 0.01",
+    "1.00 ± 0.00",
+    "0.92 ± 0.00"
+   ],
+   [
+    "Always “low”",
+    "medium",
+    "0.00 ± 0.00",
+    "0.00 ± 0.00",
+    "0.00 ± 0.00"
+   ],
+   [
+    "Always “low”",
+    "high",
+    "0.00 ± 0.00",
+    "0.00 ± 0.00",
+    "0.00 ± 0.00"
+   ],
+   [
+    "Random guess by share",
+    "low",
+    "0.85 ± 0.01",
+    "0.86 ± 0.00",
+    "0.86 ± 0.00"
+   ],
+   [
+    "Random guess by share",
+    "medium",
+    "0.13 ± 0.01",
+    "0.12 ± 0.01",
+    "0.13 ± 0.01"
+   ],
+   [
+    "Random guess by share",
+    "high",
+    "0.02 ± 0.01",
+    "0.02 ± 0.01",
+    "0.02 ± 0.01"
+   ],
+   [
+    "Logistic regression",
+    "low",
+    "0.91 ± 0.00",
+    "0.65 ± 0.02",
+    "0.76 ± 0.01"
+   ],
+   [
+    "Logistic regression",
+    "medium",
+    "0.18 ± 0.01",
+    "0.29 ± 0.02",
+    "0.22 ± 0.01"
+   ],
+   [
+    "Logistic regression",
+    "high",
+    "0.06 ± 0.01",
+    "0.68 ± 0.05",
+    "0.12 ± 0.01"
+   ],
+   [
+    "Random forest",
+    "low",
+    "0.90 ± 0.00",
+    "0.77 ± 0.01",
+    "0.83 ± 0.01"
+   ],
+   [
+    "Random forest",
+    "medium",
+    "0.22 ± 0.01",
+    "0.39 ± 0.02",
+    "0.28 ± 0.02"
+   ],
+   [
+    "Random forest",
+    "high",
+    "0.14 ± 0.02",
+    "0.27 ± 0.05",
+    "0.18 ± 0.03"
+   ],
+   [
+    "Gradient boosting",
+    "low",
+    "0.88 ± 0.00",
+    "0.82 ± 0.02",
+    "0.85 ± 0.01"
+   ],
+   [
+    "Gradient boosting",
+    "medium",
+    "0.21 ± 0.02",
+    "0.32 ± 0.04",
+    "0.26 ± 0.03"
+   ],
+   [
+    "Gradient boosting",
+    "high",
+    "0.18 ± 0.04",
+    "0.15 ± 0.04",
+    "0.16 ± 0.03"
+   ]
+  ],
+  "variants": [
+   [
+    "Whole days, random folds (main)",
+    "15",
+    "0.364",
+    "0.136",
+    "0.430",
+    "0.136",
+    "0.422",
+    "0.105"
+   ],
+   [
+    "Whole days, bands balanced",
+    "5",
+    "0.361",
+    "0.135",
+    "0.429",
+    "0.149",
+    "0.423",
+    "0.117"
+   ],
+   [
+    "Single repositories",
+    "15",
+    "0.363",
+    "0.133",
+    "0.430",
+    "0.134",
+    "0.427",
+    "0.116"
+   ],
+   [
+    "Main, without days_since_push",
+    "15",
+    "0.346",
+    "0.113",
+    "0.404",
+    "0.099",
+    "0.398",
+    "0.077"
+   ]
+  ],
+  "grids": [
+   [
+    "Logistic regression",
+    "alpha: 0.1, 1, 10, 100, 1000; class_weight: none, balanced",
+    "alpha: 10, class_weight: balanced",
+    "0.361 ± 0.007"
+   ],
+   [
+    "Random forest",
+    "min_samples_leaf: 1, 5, 20; max_features: sqrt, 0.3; class_weight: none, balanced",
+    "class_weight: balanced, max_features: 0.3, min_samples_leaf: 5",
+    "0.429 ± 0.014"
+   ],
+   [
+    "Gradient boosting",
+    "learning_rate: 0.03, 0.1; max_iter: 100, 300; max_leaf_nodes: 15, 31; class_weight: none, balanced",
+    "class_weight: balanced, learning_rate: 0.1, max_iter: 300, max_leaf_nodes: 31",
+    "0.423 ± 0.013"
+   ]
+  ],
+  "years": [
+   [
+    "2019",
+    "9",
+    "6,059",
+    "124",
+    "0.45",
+    "0.68",
+    "0.18",
+    "0.30",
+    "0.18"
+   ],
+   [
+    "2020",
+    "6",
+    "4,427",
+    "85",
+    "0.44",
+    "0.70",
+    "0.16",
+    "0.29",
+    "0.16"
+   ],
+   [
+    "2021",
+    "7",
+    "4,257",
+    "61",
+    "0.41",
+    "0.71",
+    "0.09",
+    "0.19",
+    "0.07"
+   ],
+   [
+    "2022",
+    "8",
+    "4,415",
+    "61",
+    "0.41",
+    "0.73",
+    "0.11",
+    "0.25",
+    "0.10"
+   ],
+   [
+    "2023",
+    "7",
+    "4,559",
+    "84",
+    "0.43",
+    "0.72",
+    "0.15",
+    "0.22",
+    "0.13"
+   ],
+   [
+    "2024",
+    "7",
+    "4,299",
+    "63",
+    "0.44",
+    "0.75",
+    "0.17",
+    "0.37",
+    "0.16"
+   ],
+   [
+    "2025",
+    "4",
+    "2,232",
+    "27",
+    "0.39",
+    "0.69",
+    "0.09",
+    "0.23",
+    "0.05"
+   ]
+  ],
+  "importance": [
+   [
+    "days_since_push",
+    "0.048",
+    "0.008",
+    "0.036",
+    "0.063"
+   ],
+   [
+    "size_kb",
+    "0.020",
+    "0.010",
+    "0.005",
+    "0.042"
+   ],
+   [
+    "age_days",
+    "0.015",
+    "0.007",
+    "0.005",
+    "0.031"
+   ],
+   [
+    "n_topics",
+    "0.012",
+    "0.009",
+    "0.000",
+    "0.032"
+   ],
+   [
+    "language",
+    "0.006",
+    "0.004",
+    "0.001",
+    "0.011"
+   ],
+   [
+    "owner_type",
+    "0.002",
+    "0.004",
+    "−0.005",
+    "0.006"
+   ],
+   [
+    "license",
+    "0.002",
+    "0.006",
+    "−0.010",
+    "0.016"
+   ],
+   [
+    "has_wiki",
+    "0.001",
+    "0.003",
+    "−0.004",
+    "0.005"
+   ],
+   [
+    "has_homepage",
+    "0.001",
+    "0.004",
+    "−0.008",
+    "0.008"
+   ],
+   [
+    "description_length",
+    "−0.001",
+    "0.005",
+    "−0.008",
+    "0.008"
+   ]
+  ],
+  "test_result": [
+   [
+    "Macro F1",
+    "0.421",
+    "0.405 to 0.436",
+    "0.430",
+    "0.308"
+   ],
+   [
+    "Accuracy",
+    "0.718",
+    "0.702 to 0.732",
+    "0.712",
+    "0.860"
+   ],
+   [
+    "Weighted F1",
+    "0.753",
+    "0.741 to 0.764",
+    "0.745",
+    "–"
+   ],
+   [
+    "F1, low",
+    "0.833",
+    "0.823 to 0.844",
+    "0.829",
+    "–"
+   ],
+   [
+    "F1, medium",
+    "0.266",
+    "0.242 to 0.291",
+    "0.277",
+    "–"
+   ],
+   [
+    "F1, high",
+    "0.165",
+    "0.118 to 0.206",
+    "0.184",
+    "–"
+   ],
+   [
+    "Precision, high",
+    "0.130",
+    "0.089 to 0.173",
+    "0.141",
+    "–"
+   ],
+   [
+    "Recall, high",
+    "0.223",
+    "0.170 to 0.269",
+    "0.271",
+    "–"
+   ],
+   [
+    "Average precision, high",
+    "0.106",
+    "0.074 to 0.147",
+    "0.136",
+    "–"
+   ]
+  ],
+  "high_errors": [
+   [
+    "Cross-validation",
+    "High, found",
+    "136",
+    "3,006",
+    "1",
+    "71",
+    "9",
+    "64"
+   ],
+   [
+    "Cross-validation",
+    "High, missed",
+    "369",
+    "2,007",
+    "266",
+    "8",
+    "4",
+    "39"
+   ],
+   [
+    "Cross-validation",
+    "Not high, flagged",
+    "832",
+    "53",
+    "3",
+    "40",
+    "7",
+    "51"
+   ],
+   [
+    "Test",
+    "High, found",
+    "27",
+    "2,586",
+    "1",
+    "66",
+    "8",
+    "59"
+   ],
+   [
+    "Test",
+    "High, missed",
+    "94",
+    "1,924.5",
+    "143.5",
+    "8",
+    "4",
+    "29"
+   ],
+   [
+    "Test",
+    "Not high, flagged",
+    "180",
+    "50.5",
+    "2",
+    "41",
+    "8",
+    "44"
+   ]
+  ],
+  "anomaly_methods": [
+   [
+    "Repositories",
+    "37,793",
+    "378",
+    "378"
+   ],
+   [
+    "Median stars",
+    "23",
+    "3,080",
+    "72"
+   ],
+   [
+    "Median forks per star",
+    "0.17",
+    "0.14",
+    "0.12"
+   ],
+   [
+    "In the high band (%)",
+    "1.7",
+    "85.7",
+    "13.2"
+   ],
+   [
+    "Extreme in a single value (%)",
+    "2.0",
+    "95.2",
+    "44.4"
+   ],
+   [
+    "More forks than stars (%)",
+    "3.9",
+    "8.7",
+    "39.9"
+   ],
+   [
+    "No forks (%)",
+    "12.9",
+    "0.5",
+    "23.5"
+   ],
+   [
+    "More open issues than stars (%)",
+    "2.8",
+    "5.0",
+    "20.9"
+   ]
+  ],
+  "anomaly_agreement": [
+   [
+    "Isolation Forest against LOF",
+    "0.5",
+    "0.07",
+    "0.003"
+   ],
+   [
+    "Isolation Forest against LOF",
+    "1",
+    "0.09",
+    "0.005"
+   ],
+   [
+    "Isolation Forest against LOF",
+    "2",
+    "0.15",
+    "0.010"
+   ],
+   [
+    "Isolation Forest, 10 other seeds",
+    "0.5",
+    "0.86 to 0.93",
+    "0.003"
+   ],
+   [
+    "Isolation Forest, 10 other seeds",
+    "1",
+    "0.89 to 0.95",
+    "0.005"
+   ],
+   [
+    "Isolation Forest, 10 other seeds",
+    "2",
+    "0.89 to 0.93",
+    "0.010"
+   ],
+   [
+    "LOF, 50 neighbours instead of 100",
+    "0.5",
+    "0.55",
+    "0.003"
+   ],
+   [
+    "LOF, 50 neighbours instead of 100",
+    "1",
+    "0.65",
+    "0.005"
+   ],
+   [
+    "LOF, 50 neighbours instead of 100",
+    "2",
+    "0.65",
+    "0.010"
+   ],
+   [
+    "LOF, 200 neighbours instead of 100",
+    "0.5",
+    "0.67",
+    "0.003"
+   ],
+   [
+    "LOF, 200 neighbours instead of 100",
+    "1",
+    "0.67",
+    "0.005"
+   ],
+   [
+    "LOF, 200 neighbours instead of 100",
+    "2",
+    "0.73",
+    "0.010"
+   ]
+  ],
+  "anomaly_check": [
+   [
+    "below 3",
+    "more stars",
+    "2,110",
+    "0.1",
+    "0.46",
+    "2.3",
+    "0.57"
+   ],
+   [
+    "below 3",
+    "fewer stars",
+    "2,102",
+    "0.2",
+    "0.48",
+    "1.3",
+    "0.51"
+   ],
+   [
+    "3 to 10",
+    "more stars",
+    "1,027",
+    "0.0",
+    "0.69",
+    "11.5",
+    "0.82"
+   ],
+   [
+    "3 to 10",
+    "fewer stars",
+    "1,031",
+    "0.2",
+    "0.62",
+    "1.7",
+    "0.71"
+   ],
+   [
+    "above 10",
+    "more stars",
+    "541",
+    "0.4",
+    "0.92",
+    "68.4",
+    "0.97"
+   ],
+   [
+    "above 10",
+    "fewer stars",
+    "550",
+    "5.3",
+    "0.84",
+    "27.8",
+    "0.93"
+   ]
+  ],
+  "anomaly_examples": [
+   [
+    "Isolation Forest",
+    "highest",
+    "58,000",
+    "6,800",
+    "680",
+    "2.3",
+    "0",
+    "Organization",
+    "Rust"
+   ],
+   [
+    "Isolation Forest",
+    "highest",
+    "7,300",
+    "1,300",
+    "440",
+    "1.1",
+    "0",
+    "Organization",
+    "TypeScript"
+   ],
+   [
+    "Isolation Forest",
+    "highest",
+    "12,000",
+    "1,300",
+    "420",
+    "1.5",
+    "530",
+    "User",
+    "None detected"
+   ],
+   [
+    "Isolation Forest",
+    "not extreme",
+    "1,600",
+    "260",
+    "38",
+    "1.0",
+    "46",
+    "User",
+    "JavaScript"
+   ],
+   [
+    "Isolation Forest",
+    "not extreme",
+    "1,700",
+    "95",
+    "88",
+    "1.2",
+    "0",
+    "Organization",
+    "Rust"
+   ],
+   [
+    "Isolation Forest",
+    "not extreme",
+    "1,700",
+    "120",
+    "72",
+    "1.2",
+    "18",
+    "User",
+    "Lua"
+   ],
+   [
+    "LOF",
+    "highest",
+    "500",
+    "0",
+    "0",
+    "7.8",
+    "1,900",
+    "Organization",
+    "HTML"
+   ],
+   [
+    "LOF",
+    "highest",
+    "470",
+    "0",
+    "0",
+    "7.8",
+    "1,900",
+    "Organization",
+    "C++"
+   ],
+   [
+    "LOF",
+    "highest",
+    "1,400",
+    "1",
+    "21",
+    "3.8",
+    "350",
+    "User",
+    "None detected"
+   ]
+  ]
+ }
+}
