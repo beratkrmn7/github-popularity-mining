@@ -50,7 +50,7 @@ def k_curves(scores: pd.DataFrame, chosen: int) -> Figure:
         ax.set_xticks(scores.index)
         ax.grid(axis="x", visible=False)
     for ax in (silhouette, stability):
-        ax.legend(loc="best", fontsize=8)
+        ax.legend(loc="best", fontsize=8, frameon=True, edgecolor="none", framealpha=1)
     return fig
 
 
@@ -140,7 +140,7 @@ def centres(means: pd.DataFrame) -> Figure:
     limit = float(np.abs(means.to_numpy()).max())
     image = ax.imshow(means, cmap=DIVERGING, vmin=-limit, vmax=limit, aspect="auto")
     for (row, column), value in np.ndenumerate(means.to_numpy()):
-        ax.text(column, row, f"{value:+.1f}", ha="center", va="center", color=INK)
+        ax.text(column, row, f"{round(value, 1) + 0.0:+.1f}", ha="center", va="center", color=INK)
     ax.set_xticks(range(means.shape[1]), means.columns)
     ax.set_yticks(range(len(means)), [f"cluster {name}" for name in means.index])
     ax.grid(visible=False)
