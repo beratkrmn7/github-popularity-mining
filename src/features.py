@@ -5,6 +5,8 @@ The rules were fixed in docs/PROPOSAL.md, Amendment 2, and applied to the traini
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import make_pipeline
@@ -42,14 +44,21 @@ NOT_PREDICTORS = {
 RARE_LEVEL_SHARE = 0.01
 
 
-def build_preprocessor() -> ColumnTransformer:
+def build_preprocessor(leave_out: Collection[str] = ()) -> ColumnTransformer:
     """Scale the numeric predictors and one-hot encode the categorical ones.
 
     ``language`` and ``license`` keep a column for every common level and have no reference
     category, because the linear model is regularised and a dropped level would then influence the
     result. Rare levels share one column, and levels unseen in training are sent there too. An
     unknown value of a two-level predictor raises an error, because the data hold only two.
+
+    ``leave_out`` names numeric predictors that the model must not see.
     """
+    unknown = set(leave_out) - set(NUMERIC_PREDICTORS)
+    if unknown:
+        raise ValueError(f"Not a numeric predictor: {', '.join(sorted(unknown))}.")
+    unchanged = [name for name in UNCHANGED_PREDICTORS if name not in leave_out]
+    logged = [name for name in LOG_PREDICTORS if name not in leave_out]
     log_scale = make_pipeline(
         FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
     )
@@ -63,8 +72,8 @@ def build_preprocessor() -> ColumnTransformer:
     )
     return ColumnTransformer(
         [
-            ("unchanged", StandardScaler(), list(UNCHANGED_PREDICTORS)),
-            ("log", log_scale, list(LOG_PREDICTORS)),
+            ("unchanged", StandardScaler(), unchanged),
+            ("log", log_scale, logged),
             ("levels", common_levels, list(MULTI_LEVEL_PREDICTORS)),
             ("two_levels", two_levels, list(TWO_LEVEL_PREDICTORS)),
         ],
