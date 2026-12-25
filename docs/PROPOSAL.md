@@ -3,7 +3,7 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
-> **Amended three times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25). The original text below is unchanged.
+> **Amended four times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25), with a correction of the repeated folds in [Amendment 4](#amendment-4-2026-12-25). The original text below is unchanged.
 
 ## 1. Research question
 
@@ -301,3 +301,31 @@ The settings are searched and compared on the same training days, so the cross-v
 - The planned comparison of owner types used all 60 days, so the relationship between `owner_type` and stars is also known for the test days. No rule above rests on it.
 - Run times of the models, measured with a randomly permuted target. No score was computed.
 - No clustering has been run on the data, and no model has been fitted to the real target.
+
+## Amendment 4 (2026-12-25)
+
+Committed after the settings search and a first run of the final comparison, and before the comparison is run again. The test days have not been used. This amendment corrects one rule of Amendment 3 that did not do what it was meant to do.
+
+### What went wrong
+
+Amendment 3 repeats the final comparison with seeds 1, 2 and 3, so that one lucky division of the days cannot decide. The first run showed that all three repetitions had **exactly the same folds**.
+
+The reason is the method and not the data. `StratifiedGroupKFold` sorts the days by the spread of their band counts and assigns them one after the other. Its option `shuffle` only changes the order of days with equal spread, and we have no such days. We checked 21 seeds: all give the same division of the 48 training days. The three "repetitions" were one and the same result, copied three times.
+
+The same holds for the train/test split of Amendment 2: all 21 seeds give the same 12 test days. The split stays valid, because its rule was fixed in advance and does not use any result. But it was not a random draw, and the seed had no part in it.
+
+### What changes
+
+| Topic | Amendment 3 | Now |
+|---|---|---|
+| Folds of the three repetitions | `StratifiedGroupKFold`, seeds 1, 2, 3 | `GroupKFold` with shuffling, seeds 1, 2, 3. Whole days are assigned to the folds at random, so the repetitions really differ |
+| Balance of the bands | Enforced by the method | Not enforced. The share of high repositories in each fold is reported. It lies between 1.3% and 2.0% |
+| `StratifiedGroupKFold` | Basis of the choice | Reported next to it as a single division of five folds |
+
+Everything else stays: the settings found by the search, the models and baselines, the seeds, the plain stratified folds, and the rule for the choice. The model with the highest mean macro F1 over the 15 folds is chosen, now over 15 folds that differ. Permutation importance, the results by year and the results without `days_since_push` use the new folds too.
+
+### What was known at this point
+
+- The results of the search, which used the same single division.
+- From the first run: mean macro F1 of the logistic regression (0.361), the random forest (0.429) and the gradient boosting (0.423), and their confusion matrices. The random forest was ahead by 0.007. The new folds can change this order, and the rule decides whatever comes out.
+- The number of days, repositories and high repositories in the new folds. No model has been fitted on them.
