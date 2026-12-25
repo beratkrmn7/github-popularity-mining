@@ -65,7 +65,7 @@ A robots.txt check is required for scraping, which this project does not do. We 
 ## 7. Remaining limitations
 
 - **Republishing the raw table.** Section 7 of the Acceptable Use Policies allows open-access research use, and section 6 forbids copying portions of the service. We found no clause that explicitly allows or forbids sharing a small derived metadata table. If GitHub or the instructor objects, the table will be replaced by its schema and a small sample.
-- **Consent.** Repository owners made this metadata public but were not asked about this study. We therefore report only aggregate results.
+- **Consent.** Repository owners made this metadata public but were not asked about this study. We therefore report aggregate results. The one exception is the review of anomalies, which shows a few single rows as examples: without ID and creation day, with rounded values, and without looking the repository up (Amendment 5 of [PROPOSAL.md](PROPOSAL.md)).
 - **Later changes.** A repository may be deleted or made private after collection, and our snapshot will not reflect that.
 - **No legal review.** This is a student's reading of the terms, not legal advice.
 

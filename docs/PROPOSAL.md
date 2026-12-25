@@ -3,7 +3,7 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
-> **Amended four times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25), with a correction of the repeated folds in [Amendment 4](#amendment-4-2026-12-25). The original text below is unchanged.
+> **Amended five times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25), with a correction of the repeated folds in [Amendment 4](#amendment-4-2026-12-25). Rules for the anomaly detection are in [Amendment 5](#amendment-5-2026-12-25). The original text below is unchanged.
 
 ## 1. Research question
 
@@ -329,3 +329,69 @@ Everything else stays: the settings found by the search, the models and baseline
 - The results of the search, which used the same single division.
 - From the first run: mean macro F1 of the logistic regression (0.361), the random forest (0.429) and the gradient boosting (0.423), and their confusion matrices. The random forest was ahead by 0.007. The new folds can change this order, and the rule decides whatever comes out.
 - The number of days, repositories and high repositories in the new folds. No model has been fitted on them.
+
+## Amendment 5 (2026-12-25)
+
+Committed before any anomaly score exists. The sections above stay unchanged.
+
+The proposal names the extension (anomaly detection with Isolation Forest and Local Outlier Factor) but not its question or its settings. This amendment fixes both. The classification is finished and its test set has been used. Nothing found here changes it.
+
+### Question
+
+**Which repositories have a combination of stars, forks and open issues that is unusual for their age?**
+
+**What "unusual" means here.** Every repository is a point with four coordinates: stars, forks, open issues and age. A repository is unusual if few other repositories lie near that point. The two methods measure this in different ways:
+
+- **Isolation Forest** asks how few random cuts separate the point from all others. It looks at the whole sample.
+- **Local Outlier Factor (LOF)** asks how much emptier the surroundings of the point are than the surroundings of its nearest neighbours. It looks at the neighbourhood.
+
+"Unusual" is a statement about position and nothing else. It does not mean wrong, bad, manipulated or especially good. **No repository is said to have fake stars or to cheat.** If the reason for a flag is unknown, the report says that it is unknown.
+
+### Rules
+
+| Topic | Rule |
+|---|---|
+| Rows | All 60 days. Nothing is predicted, so no rows have to be held back |
+| Features | `log1p` of `stars`, `forks` and `open_issues`, and `age_days`, all four standardised. Distance: Euclidean |
+| Forks per star | Not a feature, because it repeats two of them. Used only to interpret flagged repositories |
+| Isolation Forest | 500 trees, 256 rows per tree (the default), seed 42 |
+| LOF | 100 neighbours. Up to 43 repositories agree in all four values, so the number of neighbours has to be clearly larger than 43. Otherwise a repository could have only its own copies as neighbours |
+| Flag | The 1% with the highest score of each method, which is 378 repositories. Repositories with the same score as the last one are flagged too. The 1% is a convention and no estimate of how many anomalies exist |
+| Main result | Both methods are reported next to each other. Neither is declared the right one |
+
+### Sensitivity and agreement
+
+| Topic | Rule |
+|---|---|
+| Threshold | 0.5% and 2% next to 1%. The three sets of one method contain each other, so the agreement **between the methods** is compared at each threshold |
+| Random seeds | Isolation Forest with seeds 1 to 10. LOF has no random part |
+| Neighbours | LOF with 50 and 200 neighbours |
+| Measure | Jaccard index of two flagged sets: shared repositories divided by all repositories in either set |
+| Chance | Two random sets of sizes a and b out of N rows are expected to share ab/N rows. The Jaccard index that follows from this number is shown next to every observed one |
+
+### Check with artificial anomalies
+
+There are no labels that say which repositories are unusual, so precision and recall cannot be computed. Instead, we break the relationship between stars and the other fields on purpose and see whether the methods notice:
+
+1. Draw 1% of the rows at random (378). Replace the stars of each with the stars of another random repository. Forks, open issues and age stay.
+2. Fit both methods again on the changed table, with the main settings, and flag the top 1%.
+3. Repeat with 20 seeds.
+
+Reported are the share of changed rows that is flagged, the share of the same rows that was flagged **before** the change, and the area under the ROC curve for changed against unchanged rows (0.5 is chance). Most repositories have few stars, so many exchanges change almost nothing and cannot be found by any method. The results are therefore also given by the size of the change (stars differ by a factor below 3, from 3 to 10, or above 10) and by its direction (more or fewer stars).
+
+This check covers one kind of anomaly that we made ourselves. It does not show that the real flags are correct.
+
+### Review of the flagged repositories
+
+- **All flagged repositories** are described by medians, forks per star, popularity band, owner type and creation year, next to the repositories that are not flagged.
+- **Extreme value or unusual combination?** A flagged repository counts as extreme in a single value if its stars, forks or open issues lie in the top 1% of that column. The others were flagged for their combination. Both shares are reported.
+- **Empty-like repositories:** the share of the 261 marked rows that is flagged, for each method.
+- **Examples**, chosen by rule: for each method the three highest scores, and the three highest scores among the repositories that are not extreme in a single value.
+- **Only metadata is used.** No repository is looked up by its ID. The examples show no ID and no creation day, and their values are rounded.
+
+### What was known at this point
+
+- Counts of identical rows in the four fields: 30,512 distinct combinations, and a largest group of 43 rows. 13% of the repositories have no forks and 45% have no open issues.
+- From the exploratory analysis: distributions and outlier counts of the single fields, and Spearman correlations of stars with forks (0.63) and open issues (0.35) on the training days.
+- Run times of both methods, measured on random numbers.
+- No score of either method has been computed on the data.
