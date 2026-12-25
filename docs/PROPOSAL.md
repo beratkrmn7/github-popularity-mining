@@ -3,7 +3,7 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
-> **Amended twice on 2026-12-24.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). The original text below is unchanged.
+> **Amended three times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25). The original text below is unchanged.
 
 ## 1. Research question
 
@@ -222,3 +222,82 @@ The p-value of the Mann-Whitney U test assumes independent rows, and repositorie
 - These rules come from checks of validity: value ranges, empty cells, spelling of categories, order of dates, and groups of rows that look alike.
 - Band counts by year and by day were known from the collection log.
 - At this commit, the repository contains no plot, test or model that relates a predictor to the target.
+
+## Amendment 3 (2026-12-25)
+
+Committed before any clustering or classification result exists. The sections above stay unchanged.
+
+The question, population, target, thresholds, sample, split, predictors, transformations and main metric stay the same. This amendment fixes how clusters and models are chosen and reported.
+
+### The split stays as it is
+
+The test set has no day from 2019 and five of the nine days from 2025. We keep it and do not draw a new one:
+
+- The exploratory analysis has already looked at relationships between the predictors and the target on the training days. A new split would move some of these days into the test set, which would then no longer be unseen.
+- The rule "first fold, whatever it looks like" was fixed in advance. Drawing again after seeing the result would be a choice.
+
+The cost is that the test result says little about 2019. Results by year therefore come from cross-validation on the training days, which cover every year.
+
+### Clustering
+
+| Topic | Rule |
+|---|---|
+| Rows | The 48 training days, so that the test days stay unseen until the final evaluation |
+| Features | The five numeric predictors with the transformations of Amendment 2, then standardised. Distance: Euclidean |
+| Categories | Used only to describe finished clusters |
+| Popularity | Clusters are **not** compared with the popularity band, stars, forks or open issues. The course handout requires the instructor's approval for such a comparison |
+| K-means | k = 2 to 10, ten starts, seed 42 |
+| Choice of k | The highest mean silhouette over all training rows. If several values of k lie within 0.01 of the highest, the smallest of them is used. The elbow curve is shown and discussed, but it does not decide |
+| Second method | Ward linkage on a random subsample of 5,000 training rows (seed 42), because the distances between all rows need several gigabytes of memory. The dendrogram is cut at the same k and compared with K-means through the adjusted Rand index (ARI) |
+| PCA | Two components, fitted on the standardised features. For display only |
+| Profiles | Medians and quartiles on the original scale, and shares of the categories |
+| Stability | For every k: ARI between the main result and 20 runs with other seeds and a single start each, and ARI between the main result and 100 bootstrap resamples of whole days. The scaler and K-means are fitted on each resample and then applied to all training rows |
+| Sensitivity, at the chosen k | ARI with the main result after (1) adding `owner_type`, `has_homepage` and `has_wiki` as standardised 0/1 columns, (2) scaling by median and IQR instead of mean and standard deviation, (3) leaving out each feature in turn, (4) leaving out the empty-like rows |
+
+**Zero or not zero.** Many repositories have no topic or no description, so clusters could simply repeat this fact. We compare the clusters with the four groups formed by "has topics" and "has a description". A rule that knows only these two facts assigns each group to its most frequent cluster. If this rule places at least 90% of the repositories in their cluster, we write that the clusters are only a division into zero and not zero. The result is reported in any case, next to the share of the largest cluster.
+
+### Classification
+
+| Topic | Rule |
+|---|---|
+| Rows | The 48 training days until the model is chosen and committed |
+| Baselines | `most_frequent` and `stratified` |
+| Preparation | The pipeline of Amendment 2 for all models, fitted inside each training fold |
+| Search | Every combination of the grid below, `StratifiedGroupKFold` with five folds grouped by day, seed 42. The highest mean macro F1 wins. The grid is not extended afterwards. If the best value lies at the edge of the grid, the report says so |
+| Final comparison | The best setting of each model and both baselines, `StratifiedGroupKFold` with five folds, repeated with seeds 1, 2 and 3. The folds are not balanced by year, so one repetition could be a lucky draw. The years in each fold are reported |
+| Choice of the model | The highest mean macro F1 over these 15 folds |
+| Next to it | Plain `StratifiedKFold` with the same settings and seeds. It is reported and never used for a choice |
+
+| Model | Grid |
+|---|---|
+| Logistic regression | `alpha` 0.1, 1, 10, 100, 1000 (the inverse of `C`); `class_weight` none or balanced |
+| Random forest, 300 trees | `min_samples_leaf` 1, 5, 20; `max_features` "sqrt" or 0.3; `class_weight` none or balanced |
+| Histogram gradient boosting | `learning_rate` 0.03 or 0.1; `max_iter` 100 or 300; `max_leaf_nodes` 15 or 31; `class_weight` none or balanced |
+
+Early stopping of the gradient boosting is switched off. It would set aside random validation rows from the same days as the training rows.
+
+**What is reported**
+
+- Accuracy, macro F1, weighted F1, and precision, recall and F1 for each band, as mean and standard deviation over the folds. A band that is never predicted gets a precision of 0.
+- Precision-recall curve and average precision for the high band against the other two, with the share of high repositories as the reference line.
+- Training time: median of five fits on one training fold, measured while nothing else is running.
+- The final comparison repeated without `days_since_push`, with the same settings and seeds. This shows how much the models depend on it. It does not change the list of predictors.
+- For the chosen model, predictions for the held-out folds by creation year, and without the empty-like rows.
+- Permutation importance of the chosen model on the held-out folds: drop in macro F1 when one raw column is shuffled, ten shuffles in each of the 15 folds. It describes the model and shows no causes.
+- Error patterns: which bands are confused, and how far wrong predictions are from a band limit. Stars are used here only after the prediction, to describe errors.
+
+The settings are searched and compared on the same training days, so the cross-validation scores of the chosen model are slightly optimistic. The test set is there to check this.
+
+### Final test
+
+1. The chosen model and its settings are written to `reports/model/selected_model.json` and committed.
+2. Only then is the model fitted on all 48 training days and applied **once** to the 12 test days. The predictions are stored, and every test number is computed from the stored file. The script refuses to run if the choice is not committed or if stored predictions exist.
+3. Nothing is changed because of the test result.
+4. Every test metric gets a 95% interval from a bootstrap that resamples the 12 test days (10,000 resamples, seed 42, percentile method). With only 12 days, these intervals are rough and may be too narrow.
+
+### What was known at this point
+
+- The exploratory analysis of the training days, including medians and shares by band.
+- The planned comparison of owner types used all 60 days, so the relationship between `owner_type` and stars is also known for the test days. No rule above rests on it.
+- Run times of the models, measured with a randomly permuted target. No score was computed.
+- No clustering has been run on the data, and no model has been fitted to the real target.
