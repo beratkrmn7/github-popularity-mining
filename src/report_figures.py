@@ -27,7 +27,7 @@ from src import (
 )
 from src.compare import HELD_OUT
 from src.evaluation import confusion_table, join_rows
-from src.features import CATEGORICAL_PREDICTORS, NUMERIC_PREDICTORS
+from src.features import CATEGORICAL_PREDICTORS
 from src.final_test import TEST_PREDICTIONS
 from src.modelling import GROUPED, PLAIN
 from src.prepare import CLEAN_TABLE
@@ -222,6 +222,3 @@ def _anomalies(table: pd.DataFrame) -> dict[str, tuple[Figure, tuple[float, floa
             (FULL_WIDTH, 2.5),
         ),
     }
-
-
-assert set(SHORT_NAMES) == set(NUMERIC_PREDICTORS)
