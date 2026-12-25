@@ -1,6 +1,7 @@
 """Compare the tuned models with repeated cross-validation and choose one of them.
 
-The rules are in docs/PROPOSAL.md, Amendment 3. Run from the project root, after ``src.tune``:
+The rules are in docs/PROPOSAL.md, Amendments 3 and 4. Run from the project root, after
+``src.tune``:
 
     python -m src.compare
 """
@@ -17,11 +18,13 @@ from joblib import Parallel, delayed
 from src import config
 from src.features import TARGET
 from src.modelling import (
+    BALANCED,
     BASELINES,
     COMPARISON_SEEDS,
     GROUPED,
     MODELS,
     PLAIN,
+    SEARCH_SEED,
     build_model,
     fit,
     load_training_rows,
@@ -29,7 +32,7 @@ from src.modelling import (
     predict,
 )
 from src.provenance import fingerprint
-from src.scoring import count_confusions, score_predictions
+from src.scoring import HIGH, count_confusions, score_predictions
 from src.split import BANDS
 from src.tune import BEST_SETTINGS, MODEL_DIR
 
@@ -38,9 +41,10 @@ ALL, WITHOUT_PUSH = "all", "without days_since_push"
 LEAVE_OUT = {ALL: (), WITHOUT_PUSH: ("days_since_push",)}
 SELECTED_MODEL = MODEL_DIR / "selected_model.json"
 FOLD_SCORES = config.TABLES_DIR / "cv_fold_scores.csv"
-FOLD_YEARS = config.TABLES_DIR / "cv_fold_years.csv"
+FOLDS = config.TABLES_DIR / "cv_folds.csv"
 CONFUSIONS = config.TABLES_DIR / "cv_confusions.csv"
 HELD_OUT = config.PROCESSED_DIR / "held_out_predictions.csv"
+YEARS = range(config.POPULATION_START.year, config.POPULATION_END.year + 1)
 RUN_KEYS = ["model", "validation", "predictors", "seed", "fold"]
 
 
@@ -63,7 +67,7 @@ def main() -> None:
     predictions = run_all(rows, planned_runs(), settings)
     scores = score_folds(predictions)
     scores.to_csv(FOLD_SCORES, index=False, lineterminator="\n")
-    fold_years(rows).to_csv(FOLD_YEARS, index=False, lineterminator="\n")
+    describe_folds(rows).to_csv(FOLDS, index=False, lineterminator="\n")
     main_runs = predictions[
         (predictions["validation"] == GROUPED) & (predictions["predictors"] == ALL)
     ]
@@ -77,14 +81,19 @@ def main() -> None:
 
 
 def planned_runs() -> list[Run]:
-    """List every fit: all models in both schemes, and the three models without the last push."""
+    """List every fit: all models in every scheme, and the three models without the last push."""
     everything = [*BASELINES, *MODELS]
-    blocks = [(everything, GROUPED, ALL), (everything, PLAIN, ALL), (MODELS, GROUPED, WITHOUT_PUSH)]
+    blocks = [
+        (everything, GROUPED, ALL, COMPARISON_SEEDS),
+        (everything, PLAIN, ALL, COMPARISON_SEEDS),
+        (everything, BALANCED, ALL, (SEARCH_SEED,)),
+        (MODELS, GROUPED, WITHOUT_PUSH, COMPARISON_SEEDS),
+    ]
     return [
         Run(model, validation, predictors, seed, fold)
-        for models, validation, predictors in blocks
+        for models, validation, predictors, seeds in blocks
         for model in models
-        for seed in COMPARISON_SEEDS
+        for seed in seeds
         for fold in range(5)
     ]
 
@@ -96,11 +105,9 @@ def run_all(
     n_workers: int = N_WORKERS,
 ) -> pd.DataFrame:
     """Fit every run and return the predictions for its held-out fold."""
-    folds = {
-        (seed, scheme): make_folds(rows, seed, scheme)
-        for seed in COMPARISON_SEEDS
-        for scheme in (GROUPED, PLAIN)
-    }
+    runs = list(runs)
+    schemes = {(run.seed, run.validation) for run in runs}
+    folds = {(seed, scheme): make_folds(rows, seed, scheme) for seed, scheme in schemes}
     parts = Parallel(n_jobs=n_workers)(
         delayed(_predict_fold)(
             rows, *folds[run.seed, run.validation][run.fold], run, settings.get(run.model)
@@ -153,16 +160,33 @@ def count_errors(predictions: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(counts, names=["model", "actual"]).reset_index()
 
 
-def fold_years(rows: pd.DataFrame) -> pd.DataFrame:
-    """Count the days of every creation year in each held-out fold of the grouped folds."""
-    parts = [
-        {"seed": seed, "fold": fold, "year": day[:4]}
-        for seed in COMPARISON_SEEDS
-        for fold, (_, held_out) in enumerate(make_folds(rows, seed))
-        for day in rows.iloc[held_out]["created_day"].unique()
-    ]
-    years = pd.DataFrame(parts)
-    return pd.crosstab([years["seed"], years["fold"]], years["year"]).reset_index()
+def describe_folds(rows: pd.DataFrame) -> pd.DataFrame:
+    """Count days by creation year, repositories and high repositories in each held-out fold."""
+    schemes = [(BALANCED, SEARCH_SEED), *((GROUPED, seed) for seed in COMPARISON_SEEDS)]
+    return pd.DataFrame(
+        [
+            {
+                "validation": scheme,
+                "seed": seed,
+                "fold": fold,
+                **_describe_fold(rows.iloc[held_out]),
+            }
+            for scheme, seed in schemes
+            for fold, (_, held_out) in enumerate(make_folds(rows, seed, scheme))
+        ]
+    )
+
+
+def _describe_fold(rows: pd.DataFrame) -> dict[str, float]:
+    years = pd.Series(rows["created_day"].unique()).str[:4].value_counts()
+    is_high = rows[TARGET] == HIGH
+    counted = {str(year): int(years.get(str(year), 0)) for year in YEARS}
+    return {
+        **counted,
+        "repositories": len(rows),
+        "high": int(is_high.sum()),
+        "high_percent": 100 * is_high.mean(),
+    }
 
 
 def _write_choice(chosen: str, params: dict[str, Any], scores: pd.DataFrame) -> None:

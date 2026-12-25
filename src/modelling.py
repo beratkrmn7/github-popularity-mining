@@ -1,4 +1,4 @@
-"""Models, search grid and folds of docs/PROPOSAL.md, Amendment 3."""
+"""Models, search grid and folds of docs/PROPOSAL.md, Amendments 3 and 4."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from sklearn.base import BaseEstimator, clone
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 
 from src import config
@@ -23,7 +23,8 @@ from src.split import TEST, TRAIN
 N_FOLDS = 5
 SEARCH_SEED = config.RANDOM_STATE
 COMPARISON_SEEDS = (1, 2, 3)
-GROUPED, PLAIN = "grouped by day", "plain stratified"
+# Whole days at random; whole days with balanced bands; single repositories with balanced bands
+GROUPED, BALANCED, PLAIN = "grouped by day", "grouped, bands balanced", "plain stratified"
 CLASS_WEIGHTS = (None, "balanced")
 
 Folds = list[tuple[np.ndarray, np.ndarray]]
@@ -94,12 +95,16 @@ def build_model(
 
 
 def make_folds(rows: pd.DataFrame, seed: int, scheme: str = GROUPED) -> Folds:
-    """Return the training and validation positions of five folds."""
+    """Return the training and validation positions of five folds.
+
+    The seed has no effect on ``BALANCED``: ``StratifiedGroupKFold`` only shuffles days with an
+    equal spread of band counts, and there are none (docs/PROPOSAL.md, Amendment 4).
+    """
+    options = {"n_splits": N_FOLDS, "shuffle": True, "random_state": seed}
     if scheme == PLAIN:
-        plain = StratifiedKFold(N_FOLDS, shuffle=True, random_state=seed)
-        return list(plain.split(rows, rows[TARGET]))
-    grouped = StratifiedGroupKFold(N_FOLDS, shuffle=True, random_state=seed)
-    return list(grouped.split(rows, rows[TARGET], groups=rows[GROUP]))
+        return list(StratifiedKFold(**options).split(rows, rows[TARGET]))
+    splitter = {GROUPED: GroupKFold, BALANCED: StratifiedGroupKFold}[scheme](**options)
+    return list(splitter.split(rows, rows[TARGET], groups=rows[GROUP]))
 
 
 def predict(model: Pipeline, rows: pd.DataFrame) -> pd.DataFrame:

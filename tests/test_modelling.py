@@ -57,9 +57,22 @@ def test_no_day_is_on_both_sides_of_a_grouped_fold(rows, seed):
 
 @pytest.mark.unit
 def test_every_row_is_held_out_once_in_each_scheme(rows):
-    for scheme in (modelling.GROUPED, modelling.PLAIN):
+    for scheme in (modelling.GROUPED, modelling.BALANCED, modelling.PLAIN):
         held_out = np.concatenate([part for _, part in modelling.make_folds(rows, 1, scheme)])
         assert sorted(held_out) == list(range(len(rows)))
+
+
+@pytest.mark.integration
+def test_repetitions_have_different_folds_unlike_the_balanced_scheme():
+    rows = modelling.load_training_rows()
+
+    def division(seed: int, scheme: str) -> set[frozenset[str]]:
+        folds = modelling.make_folds(rows, seed, scheme)
+        return {frozenset(rows["created_day"].iloc[held_out]) for _, held_out in folds}
+
+    first, second, third = (division(s, modelling.GROUPED) for s in modelling.COMPARISON_SEEDS)
+    assert first.isdisjoint(second) and first.isdisjoint(third) and second.isdisjoint(third)
+    assert division(1, modelling.BALANCED) == division(2, modelling.BALANCED)
 
 
 @pytest.mark.integration
@@ -127,7 +140,7 @@ def predictions(rows) -> pd.DataFrame:
 def test_plan_holds_every_model_seed_and_fold():
     runs = compare.planned_runs()
 
-    assert len(runs) == len(set(runs)) == (5 + 5 + 3) * 15
+    assert len(runs) == len(set(runs)) == (5 + 5 + 3) * 15 + 5 * 5
 
 
 @pytest.mark.unit
@@ -167,10 +180,12 @@ def test_model_with_the_best_mean_is_chosen_and_baselines_are_not():
 
 
 @pytest.mark.unit
-def test_fold_years_count_every_day_once_per_repetition(rows):
-    years = compare.fold_years(rows).drop(columns=["seed", "fold"])
+def test_fold_description_counts_every_day_and_row_once_per_repetition(rows):
+    folds = compare.describe_folds(rows)
+    totals = folds.groupby(["validation", "seed"]).sum()
 
-    assert years.to_numpy().sum() == 3 * N_DAYS
+    assert (totals[[str(year) for year in compare.YEARS]].sum(axis=1) == N_DAYS).all()
+    assert (totals["repositories"] == len(rows)).all()
 
 
 @pytest.mark.unit

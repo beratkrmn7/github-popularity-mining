@@ -16,6 +16,7 @@ from sklearn.model_selection import GridSearchCV
 from src import config
 from src.features import PREDICTORS, TARGET
 from src.modelling import (
+    BALANCED,
     CLASS_WEIGHTS,
     MODELS,
     SEARCH_SEED,
@@ -48,7 +49,7 @@ def search(name: str, rows: pd.DataFrame, n_workers: int = N_WORKERS) -> GridSea
         build_model(name),
         grid,
         scoring="f1_macro",
-        cv=make_folds(rows, SEARCH_SEED),
+        cv=make_folds(rows, SEARCH_SEED, BALANCED),
         refit=False,
         n_jobs=n_workers,
         error_score="raise",
