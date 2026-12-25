@@ -1,0 +1,5 @@
+error,limit,errors,errors_near_limit_percent,all_in_band_near_limit_percent
+low predicted as medium,100.0,1345.0,19.479553903345725,13.281972265023112
+medium predicted as low,100.0,512.0,58.203125,53.747323340471084
+medium predicted as high,1000.0,63.0,20.634920634920633,11.777301927194861
+high predicted as medium,1000.0,59.0,54.23728813559322,48.760330578512395

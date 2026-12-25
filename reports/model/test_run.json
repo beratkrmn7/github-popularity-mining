@@ -1,0 +1,11 @@
+{
+  "run_at": "2026-12-25T10:30:15+00:00",
+  "commit_with_the_choice": "b30c988f01421093effeb7e59aa1fa78da8fce73",
+  "model": "random_forest",
+  "params": {
+    "class_weight": "balanced",
+    "max_features": 0.3,
+    "min_samples_leaf": 5
+  },
+  "test_rows": 7545
+}
