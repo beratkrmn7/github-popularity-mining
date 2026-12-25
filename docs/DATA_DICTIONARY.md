@@ -60,6 +60,15 @@ One row is one repository of the population. The rules are in Amendment 2 of [PR
 
 **List of days: `data/processed/split_days.csv`.** One row is one sampled day, with its side (`split`), its number of `repositories`, and the number in each band (`low`, `medium`, `high`).
 
+**Stored predictions.** `row` is the position of the repository in `repositories_clean.csv`, counted from 0. The actual band is not repeated. `p_high` is the predicted probability of the high band, rounded to six decimals.
+
+| File | One row is | Fields |
+|---|---|---|
+| `data/processed/held_out_predictions.csv` | One training repository in one repetition of the cross-validation, predicted by a model that was fitted without its day. Chosen model only | `seed`, `fold`, `row`, `predicted`, `p_high` |
+| `data/processed/test_predictions.csv` | One test repository, predicted once by the final model | `row`, `predicted`, `p_high` |
+
+**Model files: `reports/model/`.** `best_settings.json` holds the best settings of each model from the search. `selected_model.json` holds the chosen model and fingerprints of the data, the pipeline code and the library version. `test_run.json` records when the test was run and from which commit.
+
 ## 3. Request log: `data/raw/request_log.csv`
 
 One row is one HTTP attempt, including failed ones.

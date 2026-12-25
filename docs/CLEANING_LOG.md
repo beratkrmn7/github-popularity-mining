@@ -143,7 +143,9 @@ Test days: 2020-01-16, 2020-01-17, 2021-04-12, 2022-05-23, 2023-02-22, 2023-05-2
 
 **Limitation.** The split balances bands, not years. Years without a test day:
 2019. The rule was fixed in advance as "the first fold, whatever it looks
-like", so the split was not redrawn. The training days cover every year, so the models do not
+like", so the split was not redrawn. A different seed would not have changed it: the method
+shuffles only days with an equal spread of band counts, and there are none (Amendment 4 of
+[PROPOSAL.md](PROPOSAL.md)). The training days cover every year, so the models do not
 extrapolate in age, but the test result says little about the years that the test days miss.
 Cross-validation on the training days covers all years.
 

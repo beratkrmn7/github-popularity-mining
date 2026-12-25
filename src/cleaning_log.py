@@ -250,7 +250,9 @@ Test days: {test_days}.
 
 **Limitation.** The split balances bands, not years. Years without a test day:
 {", ".join(without) or "none"}. The rule was fixed in advance as "the first fold, whatever it looks
-like", so the split was not redrawn. The training days cover every year, so the models do not
+like", so the split was not redrawn. A different seed would not have changed it: the method
+shuffles only days with an equal spread of band counts, and there are none (Amendment 4 of
+[PROPOSAL.md](PROPOSAL.md)). The training days cover every year, so the models do not
 extrapolate in age, but the test result says little about the years that the test days miss.
 Cross-validation on the training days covers all years.
 
