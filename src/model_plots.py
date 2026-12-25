@@ -37,7 +37,7 @@ def fold_scores(
         ax.set(title=title, xlabel=label)
         ax.set_yticks(range(len(order)), [model.replace("_", " ") for model in order[::-1]])
         ax.grid(axis="y", visible=False)
-        ax.legend(loc="lower right", fontsize=8)
+        ax.legend(loc="upper right", fontsize=8)
     return fig
 
 
@@ -73,11 +73,13 @@ def precision_recall(
         precision, recall, _ = precision_recall_curve(is_high, score)
         ax.step(recall, precision, where="post", color=color, linestyle=style, linewidth=2,
                 label=name)  # fmt: skip
-    ax.axhline(prevalence, color=SECONDARY_INK, linewidth=1.5, linestyle=DASHED)
-    ax.annotate(
-        f"share of high repositories: {prevalence:.1%}", (1, prevalence), xytext=(0, 3),
-        textcoords="offset points", ha="right", va="bottom", color=SECONDARY_INK,
-    )  # fmt: skip
+    ax.axhline(
+        prevalence,
+        color=SECONDARY_INK,
+        linewidth=1.5,
+        linestyle=DASHED,
+        label=f"guessing: share of high repositories, {prevalence:.1%}",
+    )
     ax.set(xlabel="Recall of the high band", ylabel="Precision of the high band")
     ax.set(xlim=(0, 1), ylim=(0, 1.02))
     ax.legend(loc="upper right", fontsize=8)
