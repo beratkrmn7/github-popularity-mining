@@ -1,0 +1,35 @@
+{
+  "logistic_regression": {
+    "params": {
+      "alpha": 10,
+      "class_weight": "balanced"
+    },
+    "macro_f1": 0.3613184920060142,
+    "at_edge_of_grid": []
+  },
+  "random_forest": {
+    "params": {
+      "class_weight": "balanced",
+      "max_features": 0.3,
+      "min_samples_leaf": 5
+    },
+    "macro_f1": 0.429481226823279,
+    "at_edge_of_grid": [
+      "max_features"
+    ]
+  },
+  "gradient_boosting": {
+    "params": {
+      "class_weight": "balanced",
+      "learning_rate": 0.1,
+      "max_iter": 300,
+      "max_leaf_nodes": 31
+    },
+    "macro_f1": 0.42274638246021523,
+    "at_edge_of_grid": [
+      "learning_rate",
+      "max_iter",
+      "max_leaf_nodes"
+    ]
+  }
+}
