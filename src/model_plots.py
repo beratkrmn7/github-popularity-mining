@@ -128,7 +128,7 @@ def intervals(scores: pd.DataFrame, reference: pd.Series, names: Mapping[str, st
     ax.hlines(positions, shown["low"], shown["high"], color=SERIES, linewidth=2)
     ax.plot(shown["value"], positions, "o", color=SERIES, markersize=8,
             label="12 test days, 95% interval")  # fmt: skip
-    ax.plot(reference[list(names)], positions, "D", color=HIGHLIGHT, markersize=6,
+    ax.plot(reference[list(names)], positions - 0.3, "D", color=HIGHLIGHT, markersize=6,
             markeredgecolor="white", label="cross-validation on 48 days, mean")  # fmt: skip
     ax.set_yticks(positions, list(names.values()))
     ax.set(xlim=(0, 1), xlabel="Score")

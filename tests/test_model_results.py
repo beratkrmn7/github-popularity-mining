@@ -7,11 +7,11 @@ import json
 import pandas as pd
 import pytest
 
-from src import compare, config, evaluation, tune
+from src import compare, config, evaluation, final_test, tune
 from src.modelling import BALANCED, COMPARISON_SEEDS, GROUPED, MODELS
 from src.prepare import CLEAN_TABLE
 from src.provenance import fingerprint
-from src.scoring import score_predictions
+from src.scoring import score_predictions, with_intervals
 from src.split import TRAIN
 
 pytestmark = pytest.mark.integration
@@ -115,3 +115,27 @@ def test_every_model_was_timed():
 
     assert set(times.index) == set(MODELS)
     assert (times["median_s"] > 0).all()
+
+
+@pytest.fixture(scope="module")
+def test_rows(table) -> pd.DataFrame:
+    return evaluation.join_rows(pd.read_csv(final_test.TEST_PREDICTIONS), table)
+
+
+def test_test_run_used_the_chosen_model_and_every_test_row(test_rows, table):
+    choice = load_json(compare.SELECTED_MODEL)
+    run = load_json(final_test.TEST_RUN)
+
+    assert (run["model"], run["params"]) == (choice["model"], choice["params"])
+    evaluation.require_whole_test_set(test_rows, table)
+    assert run["test_rows"] == len(test_rows)
+
+
+def test_stored_test_scores_come_from_the_stored_predictions(test_rows):
+    stored = pd.read_csv(config.TABLES_DIR / "test_scores.csv", index_col=0)
+    confusion = pd.read_csv(config.TABLES_DIR / "test_confusion.csv", index_col="actual")
+
+    pd.testing.assert_frame_equal(stored, with_intervals(test_rows))
+    assert (
+        confusion.to_numpy().tolist() == evaluation.confusion_table(test_rows).to_numpy().tolist()
+    )
