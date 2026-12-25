@@ -1,8 +1,9 @@
 """Apply the chosen model once to the 12 test days and store its predictions.
 
 The rules are in docs/PROPOSAL.md, Amendment 3. The script refuses to run if the choice of the
-model is not committed or if stored predictions exist. Every test number is computed later from the
-stored file. Run from the project root:
+model is not committed, if data or pipeline code have changed since the choice, or if stored
+predictions exist. Every test number is computed later from the stored file. Run from the project
+root:
 
     python -m src.final_test
 """
@@ -19,6 +20,7 @@ import pandas as pd
 from src import config
 from src.compare import SELECTED_MODEL
 from src.modelling import build_model, fit, load_test_rows, load_training_rows, predict
+from src.provenance import fingerprint
 
 TEST_PREDICTIONS = config.PROCESSED_DIR / "test_predictions.csv"
 TEST_RUN = config.PROJECT_ROOT / "reports" / "model" / "test_run.json"
@@ -35,6 +37,7 @@ def main() -> None:
     require_first_run(TEST_PREDICTIONS, TEST_RUN)
     commit = require_committed(config.PROJECT_ROOT)
     choice = json.loads(SELECTED_MODEL.read_text(encoding="utf-8"))
+    require_same_pipeline(choice["made_with"], fingerprint())
     predictions = predict_test(choice, load_training_rows(), load_test_rows())
     predictions.to_csv(TEST_PREDICTIONS, index=False, lineterminator="\n")
     run = {
@@ -65,6 +68,13 @@ def require_first_run(*results: Path) -> None:
     existing = [path.name for path in results if path.exists()]
     if existing:
         raise TestNotAllowedError(f"The test was already run: {', '.join(existing)} exists.")
+
+
+def require_same_pipeline(chosen_with: dict[str, str], now: dict[str, str]) -> None:
+    """Stop if data, pipeline code or library are not those of the comparison."""
+    changed = [name for name in now if chosen_with.get(name) != now[name]]
+    if changed:
+        raise TestNotAllowedError(f"Changed since the model was chosen: {', '.join(changed)}.")
 
 
 def require_committed(root: Path) -> str:

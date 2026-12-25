@@ -72,14 +72,16 @@ def summarise(name: str, found: GridSearchCV) -> pd.DataFrame:
 
 
 def best_settings(name: str, found: GridSearchCV) -> dict[str, Any]:
-    """Return the best combination and the settings whose best value is an end of the grid."""
+    """Return the best combination and the settings whose best value is an end of the grid.
+
+    A setting with only two values always lies at an end. ``class_weight`` has no order.
+    """
     params = _plain(found.best_params_)
     grid = MODELS[name].grid
-    ordered = [setting for setting, values in grid.items() if values != CLASS_WEIGHTS]
     at_edge = [
         setting
-        for setting in ordered
-        if len(grid[setting]) > 2 and params[setting] in (grid[setting][0], grid[setting][-1])
+        for setting, values in grid.items()
+        if values != CLASS_WEIGHTS and params[setting] in (values[0], values[-1])
     ]
     return {"params": params, "macro_f1": found.best_score_, "at_edge_of_grid": at_edge}
 

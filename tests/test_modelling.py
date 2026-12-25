@@ -11,7 +11,9 @@ import pytest
 
 from src import compare, evaluation, explain, final_test, modelling, tune
 from src.features import PREDICTORS, TARGET
-from src.split import BANDS
+from src.prepare import SPLIT_DAYS
+from src.provenance import fingerprint
+from src.split import BANDS, TRAIN
 
 N_DAYS = 20
 ROWS_PER_DAY = 30
@@ -61,11 +63,13 @@ def test_every_row_is_held_out_once_in_each_scheme(rows):
 
 
 @pytest.mark.integration
-def test_training_and_test_rows_share_no_day():
-    train, test = modelling.load_training_rows(), modelling.load_test_rows()
+def test_training_rows_hold_exactly_the_training_days():
+    days = pd.read_csv(SPLIT_DAYS)
 
-    assert set(train["created_day"]).isdisjoint(test["created_day"])
-    assert (train["created_day"].nunique(), test["created_day"].nunique()) == (48, 12)
+    train = modelling.load_training_rows()
+
+    assert set(train["created_day"]) == set(days.loc[days["split"] == TRAIN, "created_day"])
+    assert train["created_day"].nunique() == 48
 
 
 @pytest.mark.unit
@@ -109,6 +113,7 @@ def test_search_tries_the_whole_grid(rows):
     assert len(results) == 10
     assert best["macro_f1"] == pytest.approx(results["macro_f1_mean"].max())
     assert json.loads(results["settings"].iloc[0]).keys() == {"alpha", "class_weight"}
+    assert best["at_edge_of_grid"] == (["alpha"] if best["params"]["alpha"] in (0.1, 1_000) else [])
 
 
 @pytest.fixture(scope="module")
@@ -194,7 +199,7 @@ def test_evaluation_tables_count_every_error(rows, predictions):
 
     assert years["repositories"].sum() == len(rows)
     assert both["repositories"].tolist() == [len(rows), (~rows["is_empty_like"]).sum()]
-    assert kinds["repositories"].iloc[:2].sum() == 3 * (rows[TARGET] == "high").sum()
+    assert kinds["repositories"].iloc[:2].sum() == pytest.approx((rows[TARGET] == "high").sum())
 
 
 @pytest.mark.unit
@@ -229,6 +234,24 @@ def test_final_model_is_fitted_on_training_days_and_labels_every_test_row(rows):
 def test_shared_day_stops_the_final_test(rows):
     with pytest.raises(final_test.TestNotAllowedError, match="both sides"):
         final_test.predict_test({"model": "most_frequent", "params": {}}, rows, rows.tail(5))
+
+
+@pytest.mark.unit
+def test_changed_pipeline_stops_the_final_test():
+    now = fingerprint()
+    final_test.require_same_pipeline(now, now)
+
+    with pytest.raises(final_test.TestNotAllowedError, match=r"modelling\.py"):
+        final_test.require_same_pipeline({**now, "modelling.py": "other"}, now)
+
+
+@pytest.mark.unit
+def test_incomplete_test_predictions_are_refused():
+    table = pd.DataFrame({"split": ["train", "test", "test"]})
+    evaluation.require_whole_test_set(pd.DataFrame({"row": [2, 1]}), table)
+
+    with pytest.raises(ValueError, match="exactly once"):
+        evaluation.require_whole_test_set(pd.DataFrame({"row": [1]}), table)
 
 
 @pytest.mark.unit

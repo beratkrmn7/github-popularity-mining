@@ -7,14 +7,11 @@ The rules are in docs/PROPOSAL.md, Amendment 3. Run from the project root, after
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Iterable
-from pathlib import Path
 from typing import Any, NamedTuple
 
 import pandas as pd
-import sklearn
 from joblib import Parallel, delayed
 
 from src import config
@@ -31,7 +28,7 @@ from src.modelling import (
     make_folds,
     predict,
 )
-from src.prepare import CLEAN_TABLE
+from src.provenance import fingerprint
 from src.scoring import count_confusions, score_predictions
 from src.split import BANDS
 from src.tune import BEST_SETTINGS, MODEL_DIR
@@ -176,16 +173,10 @@ def _write_choice(chosen: str, params: dict[str, Any], scores: pd.DataFrame) -> 
         "rule": "highest mean macro F1 over 5 folds x 3 repetitions, grouped by day",
         "mean_macro_f1": {name: round(float(means[name]), 6) for name in [*BASELINES, *MODELS]},
         "comparison_seeds": list(COMPARISON_SEEDS),
-        "training_data_sha256": _sha256(CLEAN_TABLE),
-        "scikit_learn": sklearn.__version__,
+        "made_with": fingerprint(),
     }
     text = json.dumps(choice, indent=2) + "\n"
     SELECTED_MODEL.write_text(text, encoding="utf-8", newline="\n")
-
-
-def _sha256(path: Path) -> str:
-    """Hash a text file with Unix line ends, so that the result does not depend on the system."""
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 if __name__ == "__main__":

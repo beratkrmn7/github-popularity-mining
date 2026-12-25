@@ -18,7 +18,7 @@ from src.features import GROUP, NUMERIC_PREDICTORS, TARGET
 from src.final_test import TEST_PREDICTIONS
 from src.prepare import CLEAN_TABLE
 from src.scoring import HIGH, count_confusions, score_predictions, with_intervals
-from src.split import BANDS
+from src.split import BANDS, TEST
 
 NEAR_FACTOR = 2  # "near" a band limit means at most twice or at least half of it
 LIMITS = {
@@ -37,6 +37,7 @@ def main(which: str) -> None:
         _write(high_band_errors(held_out), "cv_high_band_errors")
     elif which == "test":
         test = join_rows(pd.read_csv(TEST_PREDICTIONS), table)
+        require_whole_test_set(test, table)
         _write(with_intervals(test), "test_scores")
         _write(with_intervals(test[~test["is_empty_like"]]), "test_scores_without_empty_like")
         _write(confusion_table(test), "test_confusion")
@@ -52,6 +53,12 @@ def join_rows(predictions: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
     if joined[TARGET].isna().any():
         raise ValueError("Some predictions belong to no row of the analysis table.")
     return joined
+
+
+def require_whole_test_set(test: pd.DataFrame, table: pd.DataFrame) -> None:
+    """Stop unless every test row was predicted exactly once."""
+    if sorted(test["row"]) != table.index[table["split"] == TEST].to_list():
+        raise ValueError("The stored predictions do not cover every test row exactly once.")
 
 
 def by_year(held_out: pd.DataFrame) -> pd.DataFrame:
@@ -94,7 +101,10 @@ def confusion_table(predictions: pd.DataFrame) -> pd.DataFrame:
 
 
 def near_limits(predictions: pd.DataFrame) -> pd.DataFrame:
-    """For every kind of error between neighbouring bands, count those close to the limit."""
+    """For every kind of error between neighbouring bands, count those close to the limit.
+
+    With several repetitions, counts are means per repetition.
+    """
     table = {}
     for (lower, upper), limit in LIMITS.items():
         is_near = predictions["stars"].between(limit / NEAR_FACTOR, limit * NEAR_FACTOR)
@@ -103,7 +113,7 @@ def near_limits(predictions: pd.DataFrame) -> pd.DataFrame:
             in_band = predictions[TARGET] == actual
             table[f"{actual} predicted as {predicted}"] = {
                 "limit": limit,
-                "errors": int(cell.sum()),
+                "errors": cell.sum() / _n_repetitions(predictions),
                 "errors_near_limit_percent": 100 * is_near[cell].mean(),
                 "all_in_band_near_limit_percent": 100 * is_near[in_band].mean(),
             }
@@ -111,14 +121,22 @@ def near_limits(predictions: pd.DataFrame) -> pd.DataFrame:
 
 
 def high_band_errors(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Compare found, missed and falsely flagged high repositories by their typical values."""
+    """Compare found, missed and falsely flagged high repositories by their typical values.
+
+    With several repetitions, ``repositories`` is the mean per repetition.
+    """
     is_high, flagged = predictions[TARGET] == HIGH, predictions["predicted"] == HIGH
     kinds = {
         "true positive (high, found)": is_high & flagged,
         "false negative (high, missed)": is_high & ~flagged,
         "false positive (not high, flagged)": ~is_high & flagged,
     }
-    return pd.DataFrame({name: _typical(predictions[rows]) for name, rows in kinds.items()}).T
+    table = pd.DataFrame({name: _typical(predictions[rows]) for name, rows in kinds.items()}).T
+    return table.assign(repositories=table["repositories"] / _n_repetitions(predictions))
+
+
+def _n_repetitions(predictions: pd.DataFrame) -> int:
+    return predictions["seed"].nunique() if "seed" in predictions else 1
 
 
 def _typical(rows: pd.DataFrame) -> dict[str, float]:
