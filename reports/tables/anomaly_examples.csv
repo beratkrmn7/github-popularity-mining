@@ -1,0 +1,13 @@
+method,chosen_as,stars,forks,open_issues,forks_per_star,age_years,days_since_push,owner_type,language
+isolation_forest,highest score,58000.0,6800.0,680.0,0.12,2.3,0.0,Organization,Rust
+isolation_forest,highest score,7300.0,1300.0,440.0,0.18,1.1,0.0,Organization,TypeScript
+isolation_forest,highest score,12000.0,1300.0,420.0,0.11,1.5,530.0,User,None detected
+isolation_forest,highest score without an extreme value,1600.0,260.0,38.0,0.16,0.99,46.0,User,JavaScript
+isolation_forest,highest score without an extreme value,1700.0,95.0,88.0,0.057,1.2,0.0,Organization,Rust
+isolation_forest,highest score without an extreme value,1700.0,120.0,72.0,0.069,1.2,18.0,User,Lua
+lof,highest score,500.0,0.0,0.0,0.0,7.8,1900.0,Organization,HTML
+lof,highest score,470.0,0.0,0.0,0.0,7.8,1900.0,Organization,C++
+lof,highest score,1400.0,1.0,21.0,0.0007,3.8,350.0,User,None detected
+lof,highest score without an extreme value,500.0,0.0,0.0,0.0,7.8,1900.0,Organization,HTML
+lof,highest score without an extreme value,470.0,0.0,0.0,0.0,7.8,1900.0,Organization,C++
+lof,highest score without an extreme value,1400.0,1.0,21.0,0.0007,3.8,350.0,User,None detected

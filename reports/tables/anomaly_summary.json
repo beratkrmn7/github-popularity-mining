@@ -1,0 +1,32 @@
+{
+  "rows": 37793,
+  "distinct_rows": 30512,
+  "largest_group_of_identical_rows": 43,
+  "flagged": {
+    "isolation_forest": 378,
+    "lof": 378
+  },
+  "flagged_by_both": 65,
+  "flagged_by_either": 691,
+  "score_limit": {
+    "isolation_forest": 0.6676956644729591,
+    "lof": 1.369327718786853
+  },
+  "spearman_of_scores": 0.44625227517094035,
+  "limit_of_extreme_value": {
+    "stars": 1757,
+    "forks": 336,
+    "open_issues": 90
+  },
+  "extreme_in_one_value_percent": 2.0268303654115845,
+  "without_forks": {
+    "percent_up_to_20_stars": 22.193907100660258,
+    "percent_above_20_stars": 5.163930433088128,
+    "median_stars_of_lof_flags": 55.0
+  },
+  "empty_like": 261,
+  "empty_like_flagged": {
+    "isolation_forest": 0,
+    "lof": 4
+  }
+}

@@ -67,6 +67,8 @@ One row is one repository of the population. The rules are in Amendment 2 of [PR
 | `data/processed/held_out_predictions.csv` | One training repository in one repetition of the cross-validation, predicted by a model that was fitted without its day. Chosen model only | `seed`, `fold`, `row`, `predicted`, `p_high` |
 | `data/processed/test_predictions.csv` | One test repository, predicted once by the final model | `row`, `predicted`, `p_high` |
 
+**Anomaly scores: `data/processed/anomaly_scores.csv`.** One row is one repository, and `row` has the same meaning as above. `isolation_forest` and `lof` are the scores of the two methods, rounded to six decimals. A high score means that few repositories have similar stars, forks, open issues and age. It is no statement about the quality or honesty of a project.
+
 **Model files: `reports/model/`.** `best_settings.json` holds the best settings of each model from the search. `selected_model.json` holds the chosen model and fingerprints of the data, the pipeline code and the library version. `test_run.json` records when the test was run and from which commit.
 
 ## 3. Request log: `data/raw/request_log.csv`
