@@ -1,0 +1,27 @@
+number,times,meaning
+0.001,1,Limit below which a p-value is only reported as smaller
+0.3,1,"max_features of the chosen random forest, see reports/model/selected_model.json"
+1,12,Name of the score F1; cluster label
+2,3,"Number of clusters; cluster label; 'less than 2 percent', see facts:high_percent"
+3,2,Number of clusters; cluster label
+4,3,Number of clusters; cluster label
+5,1,Number of clusters
+6,1,Number of clusters
+7,2,Number of clusters; user name in the link
+8,1,Number of clusters
+9,1,Number of clusters
+10,4,Lowest number of stars; factor of change; number of clusters
+25,1,Searches per minute
+90,3,"Days that count as recent, src/summary_tables.py"
+95,2,Confidence level in percent
+99,1,Upper limit of the low band
+100,1,Lower limit of the medium band
+999,1,Upper limit of the medium band
+"1,000",2,Lower limit of the high band; search results of the API
+2019,4,First year of the sample; row label
+2020,1,Row label
+2021,1,Row label
+2022,1,Row label
+2023,1,Row label
+2024,1,Row label
+2025,4,Last year of the sample; row label

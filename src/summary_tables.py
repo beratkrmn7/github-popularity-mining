@@ -40,6 +40,7 @@ def main() -> None:
     facts = {
         **collection_facts(),
         **sample_facts(table),
+        **owner_facts(),
         **clustering_facts(),
         **classification_facts(table, folds),
         **anomaly_facts(),
@@ -115,6 +116,8 @@ def sample_facts(table: pd.DataFrame) -> dict[str, Fact]:
         "long_descriptions": int((table["description_length"] > LONG_DESCRIPTION).sum()),
         "longest_description": int(table["description_length"].max()),
         "python_percent": (table["language"] == "Python").mean() * 100,
+        "low_per_high": (table["popularity_band"] == "low").sum()
+        / (table["popularity_band"] == HIGH).sum(),
         "organization_percent": (table["owner_type"] == "Organization").mean() * 100,
         "no_topics_train_percent": (train["n_topics"] == 0).mean() * 100,
         "no_description_train_percent": (train["description_length"] == 0).mean() * 100,
@@ -130,6 +133,19 @@ def sample_facts(table: pd.DataFrame) -> dict[str, Fact]:
             recent[train["popularity_band"] == band].mean() * 100
         )
     return {name: (value, CLEAN) for name, value in facts.items()}
+
+
+def owner_facts() -> dict[str, Fact]:
+    """The comparison of owners in percent and percentage points."""
+    source = "owner_type_comparison.csv"
+    shares = _stored("owner_type_comparison").set_index("Unnamed: 0")["all repositories"] * 100
+    return {
+        "owner_high_organization_percent": (shares["high_share_organization"], source),
+        "owner_high_user_percent": (shares["high_share_user"], source),
+        "owner_difference_points": (shares["difference"], source),
+        "owner_difference_points_low": (shares["difference_low"], source),
+        "owner_difference_points_high": (shares["difference_high"], source),
+    }
 
 
 def clustering_facts() -> dict[str, Fact]:

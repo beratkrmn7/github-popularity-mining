@@ -25,6 +25,7 @@ empty_like_test,78,data/processed/repositories_clean.csv
 long_descriptions,75,data/processed/repositories_clean.csv
 longest_description,131615,data/processed/repositories_clean.csv
 python_percent,22.67880295292779,data/processed/repositories_clean.csv
+low_per_high,51.47444089456869,data/processed/repositories_clean.csv
 organization_percent,26.131823353531075,data/processed/repositories_clean.csv
 no_topics_train_percent,60.284977519174824,data/processed/repositories_clean.csv
 no_description_train_percent,15.680375562020629,data/processed/repositories_clean.csv
@@ -48,6 +49,11 @@ high_test,121,data/processed/repositories_clean.csv
 high_test_percent,1.603711066931743,data/processed/repositories_clean.csv
 pushed_recently_low_percent,13.721680332646796,data/processed/repositories_clean.csv
 pushed_recently_high_percent,52.87128712871287,data/processed/repositories_clean.csv
+owner_high_organization_percent,2.7845281490481977,owner_type_comparison.csv
+owner_high_user_percent,1.2572984203173694,owner_type_comparison.csv
+owner_difference_points,1.5272297287308283,owner_type_comparison.csv
+owner_difference_points_low,1.13940371984059,owner_type_comparison.csv
+owner_difference_points_high,1.915506796920758,owner_type_comparison.csv
 pca_first_percent,32.1607481619384,data/processed/repositories_clean.csv
 pca_second_percent,27.467525565700846,data/processed/repositories_clean.csv
 pca_both_percent,59.62827372763925,data/processed/repositories_clean.csv

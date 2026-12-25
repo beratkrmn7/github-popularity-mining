@@ -49,6 +49,7 @@ def test_stored_facts_match_a_new_computation(facts: pd.Series) -> None:
     fresh = {
         **summary_tables.collection_facts(),
         **summary_tables.sample_facts(table),
+        **summary_tables.owner_facts(),
         **summary_tables.clustering_facts(),
         **summary_tables.classification_facts(table, folds),
         **summary_tables.anomaly_facts(),
