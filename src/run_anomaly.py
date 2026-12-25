@@ -1,6 +1,6 @@
 """Run the anomaly detection of docs/PROPOSAL.md, Amendment 5, and write its tables.
 
-Run from the project root (about one minute):
+Run from the project root (one to two minutes):
 
     python -m src.run_anomaly
 """
@@ -21,6 +21,7 @@ SHARES = (0.005, 0.01, 0.02)
 OTHER_SEEDS = tuple(range(1, 11))
 OTHER_NEIGHBORS = (50, 200)
 CHECK_SEEDS = tuple(range(1, 21))
+FEW_STARS = 20
 SCORES = config.PROCESSED_DIR / "anomaly_scores.csv"
 SUMMARY = config.TABLES_DIR / "anomaly_summary.json"
 
@@ -85,6 +86,10 @@ def write_review(
     by_year = pd.DataFrame(flags, rows.index).groupby(years).mean() * 100
     by_year.insert(0, "repositories", years.value_counts())
     _write(by_year.rename_axis("year"), "anomaly_by_year")
+    marks = an.patterns(rows).assign(**{"any of the three": lambda table: table.any(axis=1)})
+    shares = {name: marks[mask].mean() * 100 for name, mask in flags.items()}
+    table = pd.DataFrame({"all_repositories": marks.mean() * 100, **shares})
+    _write(table.rename_axis("pattern"), "anomaly_patterns")
     chosen = {name: an.examples(rows, score) for name, score in scores.items()}
     _write(pd.concat(chosen, names=["method"]), "anomaly_examples")
 
@@ -161,9 +166,24 @@ def summarise(
         "flagged_by_either": int(either.sum()),
         "score_limit": {name: float(scores[name][mask].min()) for name, mask in flags.items()},
         "spearman_of_scores": float(pd.DataFrame(scores).corr("spearman").iloc[0, 1]),
+        "limit_of_extreme_value": {
+            name: int(rows.loc[an.flag(rows[name]), name].min()) for name in an.COUNTS
+        },
         "extreme_in_one_value_percent": float(rows["extreme_in_one_value"].mean() * 100),
+        "without_forks": describe_without_forks(rows, flags["lof"]),
         "empty_like": int(empty.sum()),
         "empty_like_flagged": {name: int(mask[empty].sum()) for name, mask in flags.items()},
+    }
+
+
+def describe_without_forks(rows: pd.DataFrame, lof: np.ndarray) -> dict[str, float]:
+    """Show how common it is to have no fork, for few and for more stars."""
+    no_forks = rows["forks"] == 0
+    few_stars = rows["stars"] <= FEW_STARS
+    return {
+        "percent_up_to_20_stars": float(no_forks[few_stars].mean() * 100),
+        "percent_above_20_stars": float(no_forks[~few_stars].mean() * 100),
+        "median_stars_of_lof_flags": float(rows.loc[no_forks & lof, "stars"].median()),
     }
 
 

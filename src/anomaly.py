@@ -149,6 +149,17 @@ def describe_group(rows: pd.DataFrame) -> dict[str, float]:
     }
 
 
+def patterns(rows: pd.DataFrame) -> pd.DataFrame:
+    """Mark three simple patterns. They were chosen after the first look at the flagged rows."""
+    return pd.DataFrame(
+        {
+            "more forks than stars": rows["forks"] > rows["stars"],
+            "no forks": rows["forks"] == 0,
+            "more open issues than stars": rows["open_issues"] > rows["stars"],
+        }
+    )
+
+
 def examples(rows: pd.DataFrame, scores: np.ndarray) -> pd.DataFrame:
     """Return the highest scores, and the highest among rows that are not extreme in one value."""
     ranked = rows.assign(age_years=rows["age_days"] / 365.25).iloc[np.argsort(-scores)]

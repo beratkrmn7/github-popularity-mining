@@ -108,6 +108,16 @@ def test_extreme_in_one_value_looks_at_each_count_alone():
     assert np.flatnonzero(anomaly.extreme_in_one_value(rows)).tolist() == [0, 1, 98, 99, 198, 199]
 
 
+def test_patterns_compare_the_counts_with_the_stars():
+    rows = pd.DataFrame({"stars": [10, 10, 50], "forks": [11, 0, 10], "open_issues": [0, 11, 50]})
+
+    marks = anomaly.patterns(rows)
+
+    assert marks["more forks than stars"].tolist() == [True, False, False]
+    assert marks["no forks"].tolist() == [False, True, False]
+    assert marks["more open issues than stars"].tolist() == [False, True, False]
+
+
 def test_examples_are_rounded_and_cannot_be_traced_by_day():
     assert anomaly.round_to_two_digits(pd.Series([0, 7, 1234, 0.0567])).tolist() == [
         0,

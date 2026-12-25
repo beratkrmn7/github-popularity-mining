@@ -1,4 +1,4 @@
-"""Smoke tests: the figures of the clustering and classification analyses can be drawn."""
+"""Smoke tests: the figures of the clustering, classification and anomaly analyses can be drawn."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
-from src import cluster_plots, clustering, model_plots
+from src import anomaly, anomaly_plots, cluster_plots, clustering, model_plots
 from src.split import BANDS
 
 pytestmark = pytest.mark.unit
@@ -78,3 +78,28 @@ def test_model_figures_can_be_drawn():
     assert model_plots.intervals(
         scores, scores["value"], {"macro_f1": "Macro F1", "accuracy": "Accuracy"}
     ).axes
+
+
+def test_anomaly_figures_show_every_group():
+    rows = pd.DataFrame(RNG.integers(10, 5000, (90, 3)), columns=["stars", "forks", "open_issues"])
+    scores = pd.DataFrame(RNG.random((90, 2)), columns=list(anomaly.METHODS))
+    flags = {name: anomaly.flag(scores[name], 0.2) for name in scores}
+
+    points = anomaly_plots.flagged_points(rows, flags)
+    score_map = anomaly_plots.score_map(scores, flags)
+
+    assert [ax.get_title() for ax in points.axes[:2]] == [
+        "Isolation Forest: 18 flagged",
+        "LOF: 18 flagged",
+    ]
+    assert len(score_map.axes[0].get_legend().get_texts()) == 4
+
+
+def test_check_figure_has_a_bar_for_every_method_and_size():
+    keys = [(m, s, d) for m in anomaly.METHODS for s in anomaly.SIZES
+            for d in ("more stars", "fewer stars")]  # fmt: skip
+    checked = pd.DataFrame(keys, columns=["method", "size", "direction"]).assign(flagged_percent=5)
+
+    figure = anomaly_plots.found_by_change(checked, 1.0)
+
+    assert [len(ax.patches) for ax in figure.axes] == [6, 6]
