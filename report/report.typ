@@ -92,7 +92,7 @@
 
   *Question.* Can the characteristics of a GitHub repository predict its popularity band (low: 10 to 99 stars, medium: 100 to 999, high: 1,000 or more)?
   *Data.* We collected #num("facts:rows") public repositories through the official GitHub API: all repositories with at least 10 stars that were created on #num("facts:days") random days from 2019 to 2025.
-  *Methods.* Exploratory analysis, a Mann-Whitney test, K-means and Ward clustering, three classifiers against two baselines, and anomaly detection with two methods. The rules were written down in advance, with one later correction (Section 2.5), and the test days were used once.
+  *Methods.* Exploratory analysis, a Mann-Whitney test, K-means and Ward clustering, three classifiers against two baselines, and anomaly detection with two methods. The rules were written down in advance, with one later correction (Section 2.5), and the test days were used once to evaluate a model.
 
   *Findings.*
   (1) The characteristics carry a real but limited signal. On #num("facts:days_test") unseen days, a random forest reaches a macro F1 of #val("test_scores:macro_f1:value", ".3f") (95% interval #val("test_scores:macro_f1:low", ".3f") to #val("test_scores:macro_f1:high", ".3f")), compared with #val("facts:always_low_macro_f1", ".3f") for always answering "low". It finds only #val("test_scores:recall_high:value", ".0%") of the highly popular repositories, and #val("test_scores:precision_high:value", ".0%") of its "high" answers are correct.
@@ -256,13 +256,13 @@ A weak correlation over all repositories can hide a large difference at the top.
 
 *Hypotheses.* H#sub[0]: both groups have the same distribution of stars. H#sub[1]: the distributions differ. Two-sided, $alpha = 0.05$.
 
-*Test.* Mann-Whitney U compares ranks, so the skewness of stars is no problem. It assumes independent observations, and this is *not met* here, because repositories from the same day are related. The p-value is therefore not exact. We rely on the effect size, with a 95% interval from a bootstrap that resamples whole days (10,000 resamples, seed 42, percentile method) @cameron2008.
+*Test.* Mann-Whitney U compares ranks, so the skewness of stars is no problem. It assumes independent observations, and this is *not met* here, because repositories from the same day are related. The p-value is therefore not exact. The comparison was planned for all #num("facts:days") days. The relation between owner type and stars was therefore already seen on the test days, but the model was chosen on the training days only. We rely on the effect size, with a 95% interval from a bootstrap that resamples whole days (10,000 resamples, seed 42, percentile method) @cameron2008.
 
 *Result.* $U$ = #num("owner_type_comparison:u_statistic:all repositories"), $p < 0.001$, so H#sub[0] is rejected. The effect is small: the rank-biserial correlation is #val("owner_type_comparison:rank_biserial:all repositories", ".3f") (95% interval #val("owner_type_comparison:rank_biserial_low:all repositories", ".3f") to #val("owner_type_comparison:rank_biserial_high:all repositories", ".3f")), and the medians are #num("owner_type_comparison:median_organization:all repositories") and #num("owner_type_comparison:median_user:all repositories") stars.
 
 *Confidence interval.* The estimated quantity is the difference between the shares of highly popular repositories. It is #val("owner_type_comparison:high_share_organization:all repositories", ".1%") for organizations and #val("owner_type_comparison:high_share_user:all repositories", ".1%") for users. The difference is #val("owner_type_comparison:difference:all repositories", ".1%").trim("%") percentage points (95% interval #val("owner_type_comparison:difference_low:all repositories", ".1%").trim("%") to #val("owner_type_comparison:difference_high:all repositories", ".1%").trim("%")). If we repeated the sampling many times, about 95% of such intervals would contain the true difference. Without the empty-like repositories the results are practically the same.
 
-*Meaning.* Organizations are somewhat more popular, mainly at the top. This does not show that ownership causes stars: successful personal projects may move to an organization.
+*Meaning.* Organizations are somewhat more popular, and the ratio grows with the number of stars. This does not show that ownership causes stars: successful personal projects may move to an organization.
 
 = Clustering
 
@@ -276,7 +276,7 @@ We used the five numeric predictors, transformed and standardised, with Euclidea
 
 #picture("cluster_k_curves", [K-means for k = 2 to 10. Left: elbow curve. Centre: mean silhouette. Right: agreement with the main result (adjusted Rand index @hubert1985, 1 = identical) when days are resampled or other random starts are used. Dots are medians, and light lines reach down to the 5% quantile.]) <fig-k>
 
-Our rule was the highest mean silhouette. It selects *k = #num("clustering_summary.json:k")* with a value of #val("clustering_k:4:silhouette", ".2f") (@fig-k). The elbow curve bends at about the same place but not sharply, so it would not settle the question alone. The choice is also the most stable one: when whole days are resampled 100 times, the median agreement is #val("clustering_k:4:bootstrap_ari_median", ".2f"). Single random starts can fail, however (worst case #val("clustering_k:4:seed_ari_min", ".2f")), so the main result keeps the best of ten starts.
+Our rule was the highest mean silhouette, or the smallest k within 0.01 of it. It selects *k = #num("clustering_summary.json:k")* with a value of #val("clustering_k:4:silhouette", ".3f") (@fig-k). This was close: k = 3 has #val("clustering_k:3:silhouette", ".3f"), just outside the tolerance. The elbow curve bends at about the same place but not sharply, so it would not settle the question alone. The choice is also the most stable one: when whole days are resampled 100 times, the median agreement is #val("clustering_k:4:bootstrap_ari_median", ".2f"). Single random starts can fail, however (worst case #val("clustering_k:4:seed_ari_min", ".2f")), so the main result keeps the best of ten starts.
 
 *The structure is weak.* By a common rule of thumb, a mean silhouette of 0.25 or less means no substantial structure, and values up to 0.50 a weak one that could be artificial @kaufman1990. Our value is at the lower end.
 
@@ -303,7 +303,7 @@ In the projection of @fig-pca there are *no gaps* between clusters 1, 2 and 3. K
 
 @tab-clusters gives each cluster a plain description. Clusters 1 and 4 differ in documentation, and clusters 2 and 3 in age and activity. Licenses and homepages were not used for clustering but fit the picture: they are most common where topics and descriptions are filled in.
 
-*Are the clusters only "zero or not zero"?* #val("facts:no_topics_train_percent", ".0f")% of the training rows have no topics and #val("facts:no_description_train_percent", ".0f")% have no description. A rule that knows only these two facts places #val("clustering_summary.json:share_placed_by_zero_rule", ".0%") of the repositories in their cluster, below the limit of 90% that we had fixed in advance. So the clusters are more than this division, but *clusters 1 and 4 are essentially just that*, and a simple filter would find them.
+*Are the clusters only "zero or not zero"?* #val("facts:no_topics_train_percent", ".0f")% of the training rows have no topics and #val("facts:no_description_train_percent", ".0f")% have no description. A rule that knows only these two facts places #val("clustering_summary.json:share_placed_by_zero_rule", ".0%") of the repositories in their cluster, below the limit of 90% that we had fixed in advance. So the clusters are more than this division, but *cluster 4 is essentially just that*: it holds #val("facts:no_description_in_cluster_4_percent", ".0f")% of the repositories without a description. Cluster 1 holds #val("facts:topics_in_cluster_1_percent", ".0f")% of those with topics.
 
 *Sensitivity.* The result depends on the choice of features. Adding the three two-level fields changes it clearly (agreement #val("clustering_sensitivity:two-level columns added:ari_with_main_result", ".2f")), and so does leaving out topics (#val("clustering_sensitivity:without n_topics:ari_with_main_result", ".2f")). Another scaling (#val("clustering_sensitivity:scaled by median and IQR:ari_with_main_result", ".2f")) and leaving out the empty-like rows (#val("clustering_sensitivity:without empty-like rows:ari_with_main_result", ".2f")) hardly matter. The four clusters are a useful summary of the sample and no proof of natural types of repositories.
 
@@ -315,7 +315,7 @@ In the projection of @fig-pca there are *no gaps* between clusters 1, 2 and 3. K
 
 *Models.* Two baselines (always "low", and random guesses with the class shares), logistic regression, random forest @breiman2001 and histogram gradient boosting. For each model we searched a grid of settings, #num("facts:settings_tried") combinations in total (Appendix E). Class weights were part of the search. For all three models, balanced weights won.
 
-*Validation.* Five folds that keep whole days together. The final comparison is repeated three times with different random folds, which gives #num("facts:folds") held-out folds per model.
+*Validation.* Five folds that keep whole days together. The search used folds that also balance the bands. The final comparison is repeated three times with random folds, which gives #num("facts:folds") held-out folds per model. These folds are *not balanced*: the share of high repositories lies between #pct("facts:fold_high_percent_min") and #pct("facts:fold_high_percent_max"). A single division with balanced bands gives nearly the same scores (Appendix E).
 
 *Limits of the search.* The grids were small and were not extended afterwards. The best gradient boosting lies at the edge of its grid in all three settings. For the *random forest*, the best `max_features` (0.3) is also at the edge, because only two values were tried. Both models might improve with a wider search.
 
@@ -358,10 +358,10 @@ The model and its settings were committed first. Then the random forest was fitt
   (1.6fr, 0.8fr, 1.3fr, 1.1fr, 1fr),
   (left,) + (right,) * 4,
   ("Score", "Test", "95% interval", "Cross-validation", "Always “low”"),
-  [Final test on #num("facts:rows_test") repositories from #num("facts:days_test") unseen days. The intervals come from a bootstrap over the test days (10,000 resamples, seed 42). For always "low", only accuracy and macro F1 are listed.],
+  [Final test on #num("facts:rows_test") repositories from #num("facts:days_test") unseen days. The intervals come from a bootstrap over the test days (10,000 resamples, seed 42).],
 ) <tab-test>
 
-*The test agrees with the cross-validation* (@tab-test). The macro F1 is #val("test_scores:macro_f1:value", ".3f"), close to the #val("cv_summary:random_forest:macro_f1_mean", ".3f") from before. The scores of the high band are a little lower, as we had expected in writing before the test. The average precision of #val("test_scores:ap_high:value", ".3f") is about #val("facts:test_ap_over_share", ".1f") times the share of high repositories (#pct("facts:high_test_percent")). This is clearly better than guessing, but far from reliable. The intervals are *rough* and may be too narrow, because they rest on only #num("facts:days_test") days @cameron2008.
+*The test agrees with the cross-validation* (@tab-test). The macro F1 is #val("test_scores:macro_f1:value", ".3f"), close to the #val("cv_summary:random_forest:macro_f1_mean", ".3f") from before. The scores of the high band are a little lower, as we had expected in writing before the test: #num("facts:days_2025_test") of the #num("facts:days_test") test days are from 2025, the weakest year in cross-validation, and none is from 2019, the strongest. If we average the results by year (Appendix E) with the years of the test days, macro F1 falls from #val("facts:year_mix_macro_f1_train", ".3f") to #val("facts:year_mix_macro_f1_test", ".3f"). The mix of years alone could therefore explain the difference. The average precision of #val("test_scores:ap_high:value", ".3f") is about #val("facts:test_ap_over_share", ".1f") times the share of high repositories (#pct("facts:high_test_percent")). This is clearly better than guessing, but far from reliable. *Accuracy and weighted F1 are lower than for always "low"*, because the model gives up correct "low" answers to find medium and high repositories. The intervals are *rough* and may be too narrow, because they rest on only #num("facts:days_test") days @cameron2008.
 
 #figure(
   grid(
@@ -409,8 +409,8 @@ Each method flags the 1% with the highest scores (#num("anomaly_summary.json:fla
 
 *The two methods answer different questions* (@fig-flagged, @tab-anomaly). They share only #num("anomaly_summary.json:flagged_by_both") of their #num("anomaly_summary.json:flagged.lof") flags. The Jaccard index is #val("anomaly_agreement:1.0:jaccard", ".2f"). This is far above the value expected by chance (#val("anomaly_agreement:1.0:jaccard_by_chance", ".3f")) and still low.
 
-- *Isolation Forest finds the largest projects.* #val("anomaly_groups:extreme_in_one_value_percent:all isolation_forest", ".0f")% of its flags are extreme in a single value, and a sorted list would give nearly the same result.
-- *LOF finds unusual combinations.* #val("anomaly_patterns:more forks than stars:lof", ".0f")% of its flags have more forks than stars, compared with #val("anomaly_patterns:more forks than stars:all_repositories", ".0f")% of all repositories. Others have no forks, or more open issues than stars.
+- *Isolation Forest finds the largest projects.* #val("anomaly_groups:extreme_in_one_value_percent:all isolation_forest", ".0f")% of its flags are extreme in a single value, and #val("facts:forest_flags_among_most_starred_percent", ".0f")% are among the 1% with the most stars.
+- *LOF finds unusual combinations.* #val("anomaly_patterns:more forks than stars:lof", ".0f")% of its flags have more forks than stars, compared with #val("anomaly_patterns:more forks than stars:all_repositories", ".0f")% of all repositories. Others have no forks, or more open issues than stars. Still, #val("anomaly_groups:extreme_in_one_value_percent:all lof", ".0f")% are extreme in a single value.
 
 The reasons are unknown. People may fork a project without starring it, for example when a course asks them to, but we could not verify this. Appendix F shows examples. Of the #num("facts:empty_like") empty-like repositories, Isolation Forest flags #num("anomaly_summary.json:empty_like_flagged.isolation_forest") and LOF #num("anomaly_summary.json:empty_like_flagged.lof"), so they are not unusual in these four fields.
 
@@ -420,7 +420,7 @@ There are no labels, so precision and recall cannot be computed. Instead we brok
 
 #picture("anomaly_check", [Share of rows with exchanged stars that is flagged, by size and direction of the change. The dashed line is chance.]) <fig-check>
 
-LOF finds #pct("anomaly_check:lof:flagged_percent") of the changed rows and Isolation Forest #pct("anomaly_check:isolation_forest:flagged_percent"), which is *less than chance* (1%). Low values were expected, because #val("facts:small_exchanges_percent", ".0f")% of the exchanges change the stars by less than a factor of 3. For large changes the methods differ clearly (@fig-check): if the stars grow by more than a factor of 10, LOF flags #val("facts:large_increase_found_lof", ".0f")% of the rows and Isolation Forest #pct("facts:large_increase_found_isolation_forest"), probably because its top 1% is already filled by the largest projects.
+LOF finds #pct("anomaly_check:lof:flagged_percent") of the changed rows and Isolation Forest #pct("anomaly_check:isolation_forest:flagged_percent"), which is *less than chance* (1%). Before the change, #pct("anomaly_check:lof:flagged_before_percent") and #pct("anomaly_check:isolation_forest:flagged_before_percent") of the same rows were flagged. The areas under the ROC curve are #val("anomaly_check:lof:roc_auc", ".2f") and #val("anomaly_check:isolation_forest:roc_auc", ".2f") (0.5 is chance). *So both methods miss most of these anomalies.* One reason is that #val("facts:small_exchanges_percent", ".0f")% of the exchanges change the stars by less than a factor of 3. Isolation Forest also loses flags, because very popular repositories receive fewer stars. For large changes the methods differ clearly (@fig-check): if the stars grow by more than a factor of 10, LOF flags #val("facts:large_increase_found_lof", ".0f")% of the rows and Isolation Forest #pct("facts:large_increase_found_isolation_forest"), probably because its top 1% is already filled by the largest projects.
 
 *Sensitivity.* Other seeds hardly change Isolation Forest (Jaccard index #val("facts:forest_seed_jaccard_min", ".2f") to #val("facts:forest_seed_jaccard_max", ".2f")). LOF depends more on its setting: with 50 or 200 neighbours, the index is #val("facts:lof_jaccard_50_neighbours", ".2f") and #val("facts:lof_jaccard_200_neighbours", ".2f"). The thresholds 0.5% and 2% lead to the same conclusion (Appendix F).
 
@@ -439,7 +439,7 @@ The parts of the study fit together. The exploratory analysis found weak relatio
 - *Associations, not causes.* Popularity may bring pushes, topics, a homepage or a license, and not the other way round. Without `days_since_push` the results are weaker.
 - *Few days.* The sample has #num("facts:days") days and therefore #num("facts:days") different ages. The test has #num("facts:days_test") days, none of them from 2019.
 - *The model choice is not settled.* The random forest and the gradient boosting are practically equal, both stopped at the edge of small grids, and the logistic regression is as good in average precision. Another reasonable rule could have chosen another model.
-- *Slightly optimistic cross-validation.* Settings were searched and compared on the same training days. The test result, which is a little lower, fits this.
+- *Slightly optimistic cross-validation.* Settings were searched and compared on the same training days. The test result is a little lower, but the mix of years could also explain this, and we cannot separate the two.
 - *Seeds without effect.* The method for the train/test split ignores its seed for these data. The split follows a rule that was fixed in advance, but it was not a random draw.
 - *Noisy target.* Stars measure attention and not quality or use.
 
@@ -550,7 +550,7 @@ Next steps could be: (1) collect the same repositories again after some months, 
   [Values flagged by the 1.5 × IQR rule, all 60 days. All were retained. After the transformation, the low flags of the description length are almost all repositories without a description.],
 ) <tab-outliers>
 
-*Relationships.* In @fig-scatter (left), no point can lie far above the diagonal, because a repository can hardly be pushed before it exists. The few exceptions are marked. On the right, repositories with very many stars are most common where the last push is recent. @fig-owner shows the comparison of Section 4.4 for every number of stars: organizations are ahead everywhere, and the distance grows towards the top.
+*Relationships.* In @fig-scatter (left), no point can lie far above the diagonal, because a repository can hardly be pushed before it exists. The few exceptions are marked. On the right, repositories with very many stars are most common where the last push is recent. @fig-owner shows the comparison of Section 4.4 for every number of stars: organizations are ahead everywhere. The ratio of the two shares grows from #val("facts:owner_ratio_100_stars", ".1f") at 100 stars to #val("facts:owner_ratio_1000_stars", ".1f") at 1,000 stars.
 
 #picture("push_scatter", [Left: days since the last push against age. Every vertical line is one sampled day. Right: stars against days since the last push. Training days.]) <fig-scatter>
 
@@ -657,7 +657,7 @@ Next steps could be: (1) collect the same repositories again after some months, 
 
 = Additional anomaly results
 
-In @fig-scores few repositories are high in both scores, so the methods complement each other. @tab-agreement shows that this holds at all three thresholds. @tab-check adds the area under the ROC curve to @fig-check: Isolation Forest does rank strongly changed rows high, but seldom in its top 1%. @tab-examples shows single cases. The highest LOF scores belong to repositories with hundreds of stars and almost no forks. We do not know the reason.
+In @fig-scores few repositories are high in both scores, so the methods complement each other. @tab-agreement shows that this holds at all three thresholds. @tab-check adds the area under the ROC curve to @fig-check: Isolation Forest does rank strongly changed rows high, but seldom in its top 1%. @tab-examples shows single cases. The highest LOF scores belong to repositories with about #num("facts:lof_examples_min_stars") to #num("facts:lof_examples_max_stars") stars and almost no forks. We do not know the reason.
 
 #picture("anomaly_scores", [Scores of both methods. The dashed lines are the limits of the top 1%.], width: 70%) <fig-scores>
 
@@ -684,6 +684,6 @@ In @fig-scores few repositories are high in both scores, so the methods compleme
   (1.35fr, 1.05fr, 0.7fr, 0.7fr, 0.7fr, 0.75fr, 0.9fr, 1.15fr, 1.2fr),
   (left, left) + (right,) * 5 + (left, left),
   ("Method", "Chosen as", "Stars", "Forks", "Issues", "Age (years)", "Last push (days)", "Owner", "Language"),
-  [Examples chosen by rule: the three highest scores of each method, and the three highest among repositories that are not extreme in a single value. For LOF both rules select the same three. Values are rounded to two digits, and no repository was looked up.],
+  [Examples chosen by rule: the three highest scores of each method, and the three highest among repositories that are not extreme in a single value. For LOF both rules select the same three. Values are rounded to two digits. The rows could still be found in the raw table, so they are not anonymous. We did not look up any repository.],
   size: 8.5pt,
 ) <tab-examples>

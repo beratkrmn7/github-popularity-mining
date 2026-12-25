@@ -118,7 +118,7 @@ def test_patterns_compare_the_counts_with_the_stars():
     assert marks["more open issues than stars"].tolist() == [False, True, False]
 
 
-def test_examples_are_rounded_and_cannot_be_traced_by_day():
+def test_examples_are_rounded_and_show_neither_id_nor_day():
     assert anomaly.round_to_two_digits(pd.Series([0, 7, 1234, 0.0567])).tolist() == [
         0,
         7,

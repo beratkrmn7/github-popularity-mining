@@ -2,11 +2,12 @@
 
 import json
 from collections import Counter
+from collections.abc import Callable
 
 import pandas as pd
 import pytest
 
-from src import build_report, check_report, config, quotes, report_tables
+from src import build_report, check_report, check_tables, config, quotes, report_tables
 from src.modelling import MODELS
 
 
@@ -48,12 +49,37 @@ def test_lookup_reads_facts_tables_and_json_files() -> None:
 # --- The checks notice mistakes --------------------------------------------------------------
 
 
-def test_check_notices_a_wrong_quote_and_a_wrong_cell(generated: dict) -> None:
+def test_check_notices_a_wrong_quote() -> None:
     quoted = check_report.check_quotes({"facts:rows|,.0f": "37,794"})
-    tables = {"test_result": [["Macro F1", "0.521"]]}
 
     assert quoted[0]["agrees"] == "no"
-    assert check_report.check_tables(tables) == ["table test_result: 0.521 is not stored"]
+
+
+def _changed(tables: dict, name: str, change: Callable[[list], list]) -> dict:
+    return {**tables, name: change([list(row) for row in tables[name]])}
+
+
+@pytest.mark.parametrize("name", sorted(check_tables.RULES))
+def test_check_notices_a_wrong_table(name: str, source: str, generated: dict) -> None:
+    changes: dict[str, Callable[[list], list]] = {
+        "last cell": lambda rows: [*rows[:-1], [*rows[-1][:-1], "0.987"]],
+        "two rows swapped": lambda rows: [rows[-1], *rows[1:-1], rows[0]],
+        "row missing": lambda rows: rows[:-1],
+        "two columns swapped": lambda rows: [[*row[:-2], row[-1], row[-2]] for row in rows],
+    }
+
+    for label, change in changes.items():
+        tables = _changed(generated["tables"], name, change)
+        assert check_tables.check_tables(tables, source), label
+
+
+def test_check_notices_swapped_headers(source: str, generated: dict) -> None:
+    swapped = source.replace('"Isolation Forest", "LOF"),', '"LOF", "Isolation Forest"),')
+
+    assert swapped != source
+    assert check_tables.check_tables(generated["tables"], swapped) == [
+        "table anomaly_methods: the headers differ from the rule"
+    ]
 
 
 def test_check_notices_a_new_typed_number_and_an_unused_entry() -> None:
@@ -63,10 +89,10 @@ def test_check_notices_a_new_typed_number_and_an_unused_entry() -> None:
 
 
 def test_rounding_is_judged_at_the_precision_of_the_cell() -> None:
-    assert check_report.rounds_to(0.4214, "0.421")
-    assert not check_report.rounds_to(0.4216, "0.421")
-    assert check_report.rounds_to(-0.047, "\u22120.05")
-    assert check_report.rounds_to(5.1263e11, "5.13e11")
+    assert check_tables.rounds_to(0.4214, "0.421")
+    assert not check_tables.rounds_to(0.4216, "0.421")
+    assert check_tables.rounds_to(-0.047, "\u22120.05")
+    assert check_tables.rounds_to(5.1263e11, "5.13e11")
 
 
 def test_check_notices_a_figure_that_is_never_mentioned() -> None:
@@ -87,9 +113,9 @@ def test_every_quoted_number_agrees_with_its_table(source: str, generated: dict)
     assert all(row["agrees"] == "yes" for row in rows)
 
 
-def test_every_table_cell_is_stored_and_up_to_date(generated: dict) -> None:
+def test_every_table_cell_is_right_and_up_to_date(source: str, generated: dict) -> None:
     assert generated["tables"] == report_tables.build_all()
-    assert check_report.check_tables(generated["tables"]) == []
+    assert check_tables.check_tables(generated["tables"], source) == []
 
 
 def test_typed_numbers_are_on_the_reviewed_list() -> None:
@@ -149,6 +175,7 @@ def test_statements_about_clusters() -> None:
     table = _table("clustering_k")
 
     assert table["silhouette"].idxmax() == 4
+    assert 0.01 < table.loc[4, "silhouette"] - table.loc[3, "silhouette"] < 0.012
     assert table["bootstrap_ari_median"].idxmax() == 4
     assert table["seed_ari_min"].max() < 0.6
     sensitivity = _table("clustering_sensitivity")["ari_with_main_result"]
@@ -167,6 +194,20 @@ def test_statements_about_models() -> None:
     importance = _table("permutation_importance_summary")["mean"]
     assert importance.index[0] == "days_since_push"
     assert importance.iloc[0] > 2 * importance.iloc[1]
+
+
+def test_statements_about_the_test_result() -> None:
+    facts = _table("report_facts")["value"].astype(float)
+    test, trivial = _table("test_scores")["value"], _table("test_scores_always_low")["value"]
+    cross_validation = _table("cv_summary").loc["random_forest"]
+    by_year = _table("cv_by_year")["macro_f1"]
+
+    assert test["macro_f1"] > trivial["macro_f1"]
+    assert test["accuracy"] < trivial["accuracy"]
+    assert test["weighted_f1"] < trivial["weighted_f1"]
+    assert (by_year.idxmin(), by_year.idxmax()) == (2025, 2019)
+    expected_fall = facts["year_mix_macro_f1_train"] - facts["year_mix_macro_f1_test"]
+    assert expected_fall > cross_validation["macro_f1_mean"] - test["macro_f1"]
 
 
 def test_best_settings_lie_at_the_edge_as_reported() -> None:
@@ -189,6 +230,6 @@ def test_statements_about_anomalies() -> None:
     check = _table("anomaly_check")["flagged_percent"]
 
     assert summary["largest_group_of_identical_rows"] < 100
-    assert check["isolation_forest"] < 1 < check["lof"]
+    assert check["isolation_forest"] < 1 < check["lof"] < 50
     assert len(lof.drop_duplicates(["stars", "forks", "open_issues"])) == 3
     assert lof["forks"].max() <= 1

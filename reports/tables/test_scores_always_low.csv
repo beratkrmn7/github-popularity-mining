@@ -1,0 +1,14 @@
+score,value
+accuracy,0.8601722995361166
+macro_f1,0.30827692673079204
+weighted_f1,0.7955138188798571
+precision_low,0.8601722995361166
+precision_medium,0.0
+precision_high,0.0
+recall_low,1.0
+recall_medium,0.0
+recall_high,0.0
+f1_low,0.9248307801923762
+f1_medium,0.0
+f1_high,0.0
+ap_high,0.016037110669317428

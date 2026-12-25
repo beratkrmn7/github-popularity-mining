@@ -114,9 +114,12 @@ test_confusion:high:medium,59,59,yes
 test_confusion:high:high,27,27,yes
 anomaly_summary.json:flagged_by_both,65,65,yes
 anomaly_summary.json:flagged.lof,378,378,yes
+anomaly_check:lof:flagged_percent,10,9.708994708994709,yes
 facts:large_increase_found_lof,68,68.39186691312385,yes
 anomaly_groups:extreme_in_one_value_percent:all isolation_forest,95,95.23809523809523,yes
 anomaly_patterns:more forks than stars:lof,40,39.94708994708995,yes
 anomaly_patterns:more forks than stars:all_repositories,4,3.8922551795306006,yes
+anomaly_check:lof:flagged_percent,9.7,9.708994708994709,yes
+anomaly_check:isolation_forest:flagged_percent,0.5,0.5291005291005291,yes
 facts:large_increase_found_isolation_forest,0.4,0.36968576709796674,yes
 test_scores:recall_high:value,22%,0.2231404958677686,yes

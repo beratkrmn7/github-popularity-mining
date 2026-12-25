@@ -32,7 +32,7 @@ These need a decision or information from the team.
 | ✅ | K-means and hierarchical clustering, elbow, silhouette, PCA | [clustering.ipynb](../notebooks/clustering.ipynb); report, section 5 |
 | ✅ | Baseline, at least three classifiers, cross-validation, tuning, feature importance | [classification.ipynb](../notebooks/classification.ipynb); report, section 6 |
 | ✅ | One extension, evaluated | [anomaly_detection.ipynb](../notebooks/anomaly_detection.ipynb); report, section 7 |
-| ✅ | Test set not used for preprocessing or model selection | [final_test.py](../src/final_test.py) runs only after the choice is committed; [test_run.json](../reports/model/test_run.json) |
+| ⚠️ | Test set not used for preprocessing or model selection | Not used for either. But the descriptive statistics and the planned hypothesis test cover all 60 days, as fixed in Amendment 2. [final_test.py](../src/final_test.py) runs only after the choice is committed; [test_run.json](../reports/model/test_run.json) |
 | ⚠️ | Code, README, figures, references and report complete and reproducible | Complete except for the cover information above. [README.md](../README.md) |
 
 ## Phase 1: collection
@@ -91,8 +91,9 @@ These need a decision or information from the team.
 |---|---|---|
 | ✅ | Class balance and its consequences | [bands.csv](../reports/tables/bands.csv); report, section 6 |
 | ✅ | Two baselines and three models | [modelling.py](../src/modelling.py), [cv_summary.csv](../reports/tables/cv_summary.csv) |
-| ✅ | Group-aware, stratified 5-fold cross-validation | [cv_folds.csv](../reports/tables/cv_folds.csv) |
+| ⚠️ | Group-aware, stratified 5-fold cross-validation | [cv_folds.csv](../reports/tables/cv_folds.csv). The search used folds that keep days together and balance the bands. The final comparison used random folds of whole days that are not balanced (Amendment 4). Balanced and plain stratified folds are reported next to it |
 | ⚠️ | Tuning of every model | [search_results.csv](../reports/tables/search_results.csv). Some best settings lie at the edge of the grid, so a wider search might find better ones |
+| ✅ | Comparison with the baseline on the test days | [test_scores_always_low.csv](../reports/tables/test_scores_always_low.csv). The model wins in macro F1 and loses in accuracy and weighted F1 |
 | ✅ | Per-class results, macro and weighted F1, confusion matrix, precision-recall curves | [test_scores.csv](../reports/tables/test_scores.csv), [test_confusion.csv](../reports/tables/test_confusion.csv), [cv_precision_recall.png](../reports/figures/cv_precision_recall.png) |
 | ⚠️ | ROC-AUC | Not reported. The handout asks for it in binary tasks. We have three classes and report average precision for the rare high band |
 | ✅ | Variance across folds, training cost, interpretability | [cv_fold_scores.csv](../reports/tables/cv_fold_scores.csv), [training_time.csv](../reports/tables/training_time.csv) |

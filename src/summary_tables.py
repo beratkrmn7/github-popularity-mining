@@ -11,10 +11,11 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from src import clustering, config
+from src import anomaly, clustering, config
 from src.cleaning_log import LONG_DESCRIPTION
 from src.modelling import BALANCED, GROUPED, PLAIN
 from src.prepare import CLEAN_TABLE
+from src.run_anomaly import SCORES
 from src.scoring import HIGH, score_predictions
 from src.split import BANDS, TEST, TRAIN
 
@@ -37,12 +38,14 @@ def main() -> None:
     _write(cv_summary(folds), "cv_summary")
     _write(importance_summary(_stored("permutation_importance")), "permutation_importance_summary")
     _write(medians_by_band(table), "medians_by_band_training_days")
+    _write(always_low_scores(table), "test_scores_always_low")
     facts = {
         **collection_facts(),
         **sample_facts(table),
-        **owner_facts(),
+        **owner_facts(table),
         **clustering_facts(),
         **classification_facts(table, folds),
+        **year_facts(table),
         **anomaly_facts(),
     }
     listed = pd.DataFrame(facts, index=["value", "computed_from"]).T.rename_axis("fact")
@@ -73,6 +76,13 @@ def medians_by_band(table: pd.DataFrame) -> pd.DataFrame:
     train = table[table["split"] == TRAIN]
     names = ["age_days", "days_since_push", "size_kb", "n_topics", "description_length"]
     return train.groupby("popularity_band")[names].median().loc[list(BANDS)]
+
+
+def always_low_scores(table: pd.DataFrame) -> pd.DataFrame:
+    """All scores of the rule "always low" on the test days."""
+    test = table.loc[table["split"] == TEST, ["popularity_band"]]
+    scores = score_predictions(test.assign(predicted="low", p_high=0.0))
+    return pd.DataFrame({"value": scores}).rename_axis("score")
 
 
 # --- Single numbers: name -> (value, source) -------------------------------------------------
@@ -135,11 +145,18 @@ def sample_facts(table: pd.DataFrame) -> dict[str, Fact]:
     return {name: (value, CLEAN) for name, value in facts.items()}
 
 
-def owner_facts() -> dict[str, Fact]:
-    """The comparison of owners in percent and percentage points."""
+def owner_facts(table: pd.DataFrame) -> dict[str, Fact]:
+    """The comparison of owners in percent and percentage points, and as a ratio of shares."""
     source = "owner_type_comparison.csv"
     shares = _stored("owner_type_comparison").set_index("Unnamed: 0")["all repositories"] * 100
+    reached = {
+        limit: table["stars"].ge(limit).groupby(table["owner_type"]).mean() for limit in (100, 1000)
+    }
     return {
+        **{
+            f"owner_ratio_{limit}_stars": (share["Organization"] / share["User"], CLEAN)
+            for limit, share in reached.items()
+        },
         "owner_high_organization_percent": (shares["high_share_organization"], source),
         "owner_high_user_percent": (shares["high_share_user"], source),
         "owner_difference_points": (shares["difference"], source),
@@ -152,8 +169,21 @@ def clustering_facts() -> dict[str, Fact]:
     values = clustering.feature_matrix(clustering.load_rows())
     explained = PCA(2).fit(StandardScaler().fit_transform(values)).explained_variance_ratio_ * 100
     two_level = _stored("clustering_k_with_two_level_columns")
-    ward = _stored("clustering_k").set_index("k")["ward_silhouette"]
+    by_k = _stored("clustering_k").set_index("k")
+    ward, best = by_k["ward_silhouette"], by_k["silhouette"].nlargest(2)
+    groups = _stored("cluster_zero_groups").set_index("row_0")
+    no_description = groups[groups.index.str.contains("no description")].sum()
+    topics = groups[~groups.index.str.contains("no topics")].sum()
     return {
+        "silhouette_lead": (best.iloc[0] - best.iloc[1], "clustering_k.csv"),
+        "no_description_in_cluster_4_percent": (
+            no_description["4"] / no_description.sum() * 100,
+            "cluster_zero_groups.csv",
+        ),
+        "topics_in_cluster_1_percent": (
+            topics["1"] / topics.sum() * 100,
+            "cluster_zero_groups.csv",
+        ),
         "pca_first_percent": (explained[0], CLEAN),
         "pca_second_percent": (explained[1], CLEAN),
         "pca_both_percent": (explained.sum(), CLEAN),
@@ -169,15 +199,14 @@ def classification_facts(table: pd.DataFrame, folds: pd.DataFrame) -> dict[str, 
     main = folds[(folds["validation"] == GROUPED) & (folds["predictors"] == "all")]
     by_fold = main.pivot(index=["seed", "fold"], columns="model", values="macro_f1")
     gap = by_fold["random_forest"] - by_fold["gradient_boosting"]
-    test = table.loc[table["split"] == TEST, ["popularity_band"]]
-    always_low = score_predictions(test.assign(predicted="low", p_high=0.0))
+    always_low = always_low_scores(table)["value"]
     errors = _stored("test_high_band_errors").set_index("Unnamed: 0")["repositories"]
     flagged_wrongly = errors["false positive (not high, flagged)"]
     scores = _stored("test_scores").set_index("Unnamed: 0")["value"]
     counts = _stored("cv_confusions")
     linear = counts[counts["model"] == "logistic_regression"].set_index("actual")["high"]
     grouped = _stored("cv_folds").query("validation == @GROUPED")
-    share = test["popularity_band"].eq(HIGH).mean()
+    share = table.loc[table["split"] == TEST, "popularity_band"].eq(HIGH).mean()
     return {
         "forest_ahead_mean": (gap.mean(), "cv_fold_scores.csv"),
         "forest_ahead_sd": (gap.std(ddof=1), "cv_fold_scores.csv"),
@@ -200,6 +229,22 @@ def classification_facts(table: pd.DataFrame, folds: pd.DataFrame) -> dict[str, 
     }
 
 
+def year_facts(table: pd.DataFrame) -> dict[str, Fact]:
+    """Results by year of the cross-validation, averaged with the years of either side.
+
+    The difference shows how much of the lower test result the other mix of years could explain.
+    """
+    by_year = _stored("cv_by_year").set_index("rows")
+    years = table["created_day"].str[:4].astype(int)
+    facts = {}
+    for side in (TRAIN, TEST):
+        rows = years[table["split"] == side].value_counts().reindex(by_year.index, fill_value=0)
+        for score in ("macro_f1", "ap_high"):
+            mean = (by_year[score] * rows).sum() / rows.sum()
+            facts[f"year_mix_{score}_{side}"] = (mean, "cv_by_year.csv")
+    return facts
+
+
 def anomaly_facts() -> dict[str, Fact]:
     changes = _stored("anomaly_sensitivity")
     seeds = changes.query("method == 'isolation_forest' and threshold_percent == 1")["jaccard"]
@@ -209,8 +254,20 @@ def anomaly_facts() -> dict[str, Fact]:
     grown = _stored("anomaly_check_by_change").query(
         "size == 'above 10' and direction == 'more stars'"
     )
+    rows, scores = anomaly.load_rows(), pd.read_csv(SCORES)
+    flagged = anomaly.flag(scores["isolation_forest"])
+    extreme, most_starred = anomaly.extreme_in_one_value(rows), anomaly.flag(rows["stars"])
+    examples = _stored("anomaly_examples").query("method == 'lof'")["stars"]
     small = sizes.loc[sizes["size"] == "below 3", "changed_rows"].sum()
     return {
+        "extreme_rows": (int(extreme.sum()), CLEAN),
+        "extreme_rows_flagged_by_forest_percent": (flagged[extreme].mean() * 100, SCORES.name),
+        "forest_flags_among_most_starred_percent": (
+            most_starred[flagged].mean() * 100,
+            SCORES.name,
+        ),
+        "lof_examples_min_stars": (examples.min(), "anomaly_examples.csv"),
+        "lof_examples_max_stars": (examples.max(), "anomaly_examples.csv"),
         "forest_seed_jaccard_min": (seeds.min(), "anomaly_sensitivity.csv"),
         "forest_seed_jaccard_max": (seeds.max(), "anomaly_sensitivity.csv"),
         **{

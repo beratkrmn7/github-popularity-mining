@@ -2,18 +2,19 @@ number,times,meaning
 0,6,Zero in definitions; index of H0
 00,6,Start and end of a day in the query
 0.001,2,Limit below which a p-value is only reported as smaller
+0.01,1,"Tolerance for the choice of k, Amendment 3"
 0.05,1,Significance level
 0.25,1,Rule of thumb for the silhouette (Kaufman and Rousseeuw)
 0.3,1,"max_features of the chosen random forest, see reports/model/selected_model.json"
-0.5,2,Sensitivity threshold in percent; ROC AUC of chance
+0.5,3,Sensitivity threshold in percent; ROC AUC of chance
 0.50,1,Rule of thumb for the silhouette (Kaufman and Rousseeuw)
-1,48,"Numbering, cluster and amendment labels, H1, formulas log(1 + x) and n - 1, 1 KB, thresholds of 1%, index 1 = identical"
+1,50,"Numbering, cluster and amendment labels, H1, formulas log(1 + x) and n - 1, 1 KB, thresholds of 1%, index 1 = identical"
 1.5,4,Factor of the IQR rule
 2,7,"Numbering, cluster and amendment labels, smallest k, threshold of 2%"
 2.4,1,"Seconds between requests, src/config.py"
 2.5,2,Section number
 03,2,Month in the API version
-3,7,"Numbering, cluster and amendment labels, factor of change in the anomaly check"
+3,8,"Numbering, cluster and amendment labels, factor of change in the anomaly check"
 3.12,1,Python version
 4,6,"Numbering, cluster and amendment labels"
 4.2,1,Section number
@@ -39,7 +40,7 @@ number,times,meaning
 90,1,"Limit for the zero rule, Amendment 3, in percent"
 95,7,Confidence level in percent
 99,3,Upper limit of the low band
-100,8,Lower limit of the medium band; page size; resamples; neighbours
+100,9,Lower limit of the medium band; page size; resamples; neighbours
 150,1,High repositories needed by the first plan
 200,2,Alternative number of neighbours; subsamples of the Shapiro-Wilk test
 256,1,Rows per tree of the Isolation Forest
@@ -49,11 +50,11 @@ number,times,meaning
 500,2,Trees of the Isolation Forest; rows of a subsample
 791,1,Developers in the survey of Borges and Valente
 999,3,Upper limit of the medium band
-"1,000",5,Lower limit of the high band; largest number of search results
-2019,5,First year of the sample; result by year
+"1,000",6,Lower limit of the high band; largest number of search results
+2019,6,First year of the sample; result by year
 2022,1,"Month with many last pushes, see notebooks/eda.ipynb"
 2023,1,"Month with many last pushes, see notebooks/eda.ipynb"
-2025,4,Last year of the sample; result by year
+2025,5,Last year of the sample; result by year
 2026,6,Dates and API version
 "5,000",5,Rows used by Ward clustering and by the silhouette figure; repositories needed by the first plan
 "10,000",2,Bootstrap resamples

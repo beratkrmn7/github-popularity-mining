@@ -176,5 +176,5 @@ def examples(rows: pd.DataFrame, scores: np.ndarray) -> pd.DataFrame:
 
 
 def round_to_two_digits(values: pd.Series) -> pd.Series:
-    """Round to two significant digits, so that a row cannot be looked up by its exact values."""
+    """Round to two significant digits. This does not make a row anonymous (docs/ETHICS.md)."""
     return values.map(lambda value: float(f"{value:.2g}"))

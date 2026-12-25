@@ -1,9 +1,14 @@
 reference,shown,stored,agrees
 anomaly_agreement:1.0:jaccard_by_chance,0.005,0.005026061057334327,yes
 anomaly_agreement:1.0:jaccard,0.09,0.09406657018813314,yes
+anomaly_check:isolation_forest:flagged_before_percent,1.0,0.9523809523809524,yes
 anomaly_check:isolation_forest:flagged_percent,0.5,0.5291005291005291,yes
+anomaly_check:isolation_forest:roc_auc,0.58,0.5811887951313984,yes
+anomaly_check:lof:flagged_before_percent,1.1,1.1375661375661377,yes
 anomaly_check:lof:flagged_percent,9.7,9.708994708994709,yes
+anomaly_check:lof:roc_auc,0.66,0.6592630155689758,yes
 anomaly_groups:extreme_in_one_value_percent:all isolation_forest,95,95.23809523809523,yes
+anomaly_groups:extreme_in_one_value_percent:all lof,44,44.44444444444444,yes
 anomaly_patterns:more forks than stars:all_repositories,4,3.8922551795306006,yes
 anomaly_patterns:more forks than stars:lof,40,39.94708994708995,yes
 anomaly_summary.json:empty_like_flagged.isolation_forest,0,0,yes
@@ -12,9 +17,10 @@ anomaly_summary.json:flagged.lof,378,378,yes
 anomaly_summary.json:flagged_by_both,65,65,yes
 anomaly_summary.json:largest_group_of_identical_rows,43,43,yes
 anomaly_summary.json:without_forks.median_stars_of_lof_flags,55,55.0,yes
+clustering_k:3:silhouette,0.250,0.2503656799755099,yes
 clustering_k:4:bootstrap_ari_median,0.93,0.926459945292117,yes
 clustering_k:4:seed_ari_min,0.51,0.5125497583263403,yes
-clustering_k:4:silhouette,0.26,0.2615525837316348,yes
+clustering_k:4:silhouette,0.262,0.2615525837316348,yes
 clustering_k:4:ward_ari,0.63,0.629236562168672,yes
 clustering_sensitivity:scaled by median and IQR:ari_with_main_result,0.90,0.8995777325584061,yes
 clustering_sensitivity:two-level columns added:ari_with_main_result,0.45,0.4530334463193575,yes
@@ -43,10 +49,13 @@ facts:days,60,60,yes
 facts:empty_language_percent,10.3,10.311160501666931,yes
 facts:empty_license_percent,41.8,41.78441022384505,yes
 facts:empty_like,261,261,yes
+facts:fold_high_percent_max,2.0,1.9993702770780857,yes
+facts:fold_high_percent_min,1.3,1.2774379273119827,yes
 facts:folds,15,15,yes
 facts:forest_ahead_folds,11,11,yes
 facts:forest_ahead_mean,0.008,0.00834624770183479,yes
 facts:forest_ahead_sd,0.014,0.014234653618679725,yes
+facts:forest_flags_among_most_starred_percent,74,73.80952380952381,yes
 facts:forest_seed_jaccard_max,0.95,0.9484536082474226,yes
 facts:forest_seed_jaccard_min,0.89,0.89,yes
 facts:high_percent,1.7,1.6563913952319214,yes
@@ -57,13 +66,18 @@ facts:large_increase_found_isolation_forest,0.4,0.36968576709796674,yes
 facts:large_increase_found_lof,68,68.39186691312385,yes
 facts:largest_day,921,921,yes
 facts:linear_wrong_per_correct,15,14.636451301832208,yes
+facts:lof_examples_max_stars,"1,400",1400.0,yes
+facts:lof_examples_min_stars,470,470.0,yes
 facts:lof_jaccard_200_neighbours,0.67,0.672566371681416,yes
 facts:lof_jaccard_50_neighbours,0.65,0.6542669584245077,yes
 facts:low_percent,85.3,85.2618209721377,yes
 facts:medium_percent,13.1,13.081787632630382,yes
+facts:no_description_in_cluster_4_percent,96,95.53025511279782,yes
 facts:no_description_train_percent,16,15.680375562020629,yes
 facts:no_topics_train_percent,60,60.284977519174824,yes
 facts:organization_percent,26.1,26.131823353531075,yes
+facts:owner_ratio_1000_stars,2.2,2.214691519572038,yes
+facts:owner_ratio_100_stars,1.5,1.4798694733735522,yes
 facts:pca_both_percent,60,59.62827372763925,yes
 facts:pushed_before_created,133,133,yes
 facts:python_percent,22.7,22.67880295292779,yes
@@ -81,7 +95,10 @@ facts:smallest_day,393,393,yes
 facts:stars_of_removed_row,9,9,yes
 facts:test_ap_over_share,6.6,6.580736489778681,yes
 facts:test_wrong_per_correct,6.7,6.666666666666667,yes
+facts:topics_in_cluster_1_percent,76,75.51818862898526,yes
 facts:ward_best_k,3,3,yes
+facts:year_mix_macro_f1_test,0.415,0.41520786432758977,yes
+facts:year_mix_macro_f1_train,0.428,0.42829215137246995,yes
 medians_by_band_training_days:high:days_since_push,64,64.0,yes
 medians_by_band_training_days:low:days_since_push,"1,025",1025.0,yes
 outliers:log1p(size_kb):n_high,24,24,yes

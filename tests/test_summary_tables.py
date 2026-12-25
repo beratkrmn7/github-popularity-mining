@@ -49,15 +49,24 @@ def test_stored_facts_match_a_new_computation(facts: pd.Series) -> None:
     fresh = {
         **summary_tables.collection_facts(),
         **summary_tables.sample_facts(table),
-        **summary_tables.owner_facts(),
+        **summary_tables.owner_facts(table),
         **summary_tables.clustering_facts(),
         **summary_tables.classification_facts(table, folds),
+        **summary_tables.year_facts(table),
         **summary_tables.anomaly_facts(),
     }
 
     assert set(fresh) == set(facts.index)
     for name, (value, _) in fresh.items():
         assert facts[name] == pytest.approx(value, rel=1e-6), name
+
+
+def test_stored_scores_of_always_low_match_a_new_computation() -> None:
+    table = pd.read_csv(summary_tables.CLEAN_TABLE, keep_default_na=False)
+    stored = pd.read_csv(config.TABLES_DIR / "test_scores_always_low.csv", index_col="score")
+
+    pd.testing.assert_frame_equal(summary_tables.always_low_scores(table), stored)
+    assert stored.loc["recall_high", "value"] == 0
 
 
 def test_band_counts_add_up(facts: pd.Series) -> None:

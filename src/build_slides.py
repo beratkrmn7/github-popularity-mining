@@ -347,11 +347,11 @@ def final_test(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "On unseen days the signal holds, but it is weak",
-        f"""We saved the model first. Then we used the [[facts:days_test|.0f]] test days exactly
-        once. The macro F1 is [[test_scores:macro_f1:value|.2f]]. Always saying "low" gives
-        [[facts:always_low_macro_f1|.2f]]. So the signal is real, also on new days. But look at the
-        last row of the table. Of [[facts:high_test|.0f]] highly popular projects, the model finds
-        [[{FOUND}:repositories|.0f]] and misses [[{MISSED}:repositories|.0f]]. It also calls
+        f"""We saved the model first. Then we used the [[facts:days_test|.0f]] test days once
+        to evaluate it. The macro F1 is [[test_scores:macro_f1:value|.2f]]. Always saying "low"
+        gives [[facts:always_low_macro_f1|.2f]]. So the signal is real, also on new days. But look
+        at the last row of the table. Of [[facts:high_test|.0f]] highly popular projects, the model
+        finds [[{FOUND}:repositories|.0f]] and misses [[{MISSED}:repositories|.0f]]. It also calls
         [[{WRONG}:repositories|.0f]] other projects popular by mistake. These look like popular
         projects. They are large and recently updated, but half of them have about
         [[{WRONG}:median_stars|.0f]] stars or fewer. The most important characteristic is the time
@@ -421,9 +421,11 @@ def anomalies(deck: Deck) -> None:
         strange combinations, for example more forks than stars. They agree on only
         [[anomaly_summary.json:flagged_by_both|.0f]] of [[anomaly_summary.json:flagged.lof|.0f]]
         projects. We have no correct answers for this task, so we made a check. We gave random
-        projects the stars of another project. If the stars grew more than ten times, LOF found
-        [[facts:large_increase_found_lof|.0f]] percent, and Isolation Forest almost none. Please
-        remember: unusual does not mean fake. We accuse nobody, and we do not know the reasons.""",
+        projects the stars of another project. Overall, both methods miss most of these changes.
+        LOF finds only [[anomaly_check:lof:flagged_percent|.0f]] percent. If the stars grew more
+        than ten times, LOF finds [[facts:large_increase_found_lof|.0f]] percent, and Isolation
+        Forest almost none. Please remember: unusual does not mean fake. We accuse nobody, and we
+        do not know the reasons.""",
     )
     deck.picture(
         REPORT_DIR / "figures" / "anomaly_flagged.png",
@@ -432,24 +434,26 @@ def anomalies(deck: Deck) -> None:
         "repositories, LOF flags unusual combinations at the edges.",
     )
     deck.card(
-        (8.5, 1.55, 4.23, 1.55),
+        (8.5, 1.5, 4.23, 1.45),
         "Isolation Forest (blue)",
         "[[anomaly_groups:extreme_in_one_value_percent:all isolation_forest|.0f]]% of its flags "
         "are extreme in a single value: the largest projects.",
         16,
     )
     deck.card(
-        (8.5, 3.3, 4.23, 1.55),
+        (8.5, 3.15, 4.23, 1.45),
         "Local Outlier Factor (orange)",
         "[[anomaly_patterns:more forks than stars:lof|.0f]]% of its flags have more forks than "
         "stars (all projects: [[anomaly_patterns:more forks than stars:all_repositories|.0f]]%).",
         16,
     )
     deck.card(
-        (8.5, 5.05, 4.23, 1.65),
+        (8.5, 4.8, 4.23, 1.95),
         "Check with exchanged stars",
-        "If stars grow more than 10 times, LOF flags [[facts:large_increase_found_lof|.0f]]%, "
-        "Isolation Forest [[facts:large_increase_found_isolation_forest|.1f]]%.",
+        "Most are missed: LOF flags [[anomaly_check:lof:flagged_percent|.1f]]%, Isolation Forest "
+        "[[anomaly_check:isolation_forest:flagged_percent|.1f]]% (chance: 1%). If stars grow more "
+        "than 10 times: [[facts:large_increase_found_lof|.0f]]% and "
+        "[[facts:large_increase_found_isolation_forest|.1f]]%.",
         16,
     )
 

@@ -90,11 +90,11 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
 Two steps are protected on purpose:
 
 - **Collection.** Raw data are never overwritten. A new collection in an empty `data/raw/` gives other numbers, because stars and pushes change every day.
-- **Final test.** The test days were used once, after the model was committed. The script refuses to run while its results exist.
+- **Final test.** The model was applied to the test days once, after it was committed. The script refuses to run while its results exist.
 
 ### Where the numbers of the report come from
 
-No result is typed into the report or the slides. Both quote cells of `reports/tables/`, for example `test_scores:macro_f1:value`. The checks in step 9 read every quoted number again, compare all table cells with the stored tables, and allow other numbers only if `report/fixed_numbers.csv` or `report/slides_fixed_numbers.csv` lists them (dates, seeds and limits).
+No result is typed into the report or the slides. Both quote cells of `reports/tables/`, for example `test_scores:macro_f1:value`. The checks in step 9 read every quoted number again, compare every table cell with the stored value that belongs in its row and column, and allow other numbers only if `report/fixed_numbers.csv` or `report/slides_fixed_numbers.csv` lists them (dates, seeds and limits). They cannot judge the words around a number. The tests cover some of these statements, and the rest was read by hand.
 
 ## Seeds
 
@@ -106,6 +106,7 @@ No result is typed into the report or the slides. Both quote cells of `reports/t
 | Stability of K-means: resampled days | 0 to 99 |
 | Other runs of Isolation Forest | 1 to 10 |
 | Check with exchanged stars | 1 to 20 |
+| Subsamples for the Shapiro-Wilk test | 0 to 199 |
 
 For the train/test split, `StratifiedGroupKFold` ignores the seed for these data (Amendment 4 in the proposal). With the package versions in `requirements.txt` the results are the same on every run. Only the measured training times differ. Figures may use another font on other systems.
 

@@ -51,7 +51,6 @@ def build_all() -> dict[str, Rows]:
         variants,
         grids,
         years,
-        importance,
         test_result,
         high_errors,
         anomaly_methods,
@@ -249,24 +248,16 @@ def years() -> Rows:
     ]  # fmt: skip
 
 
-def importance() -> Rows:
-    return [
-        [name, *(number(value, 3) for value in row)]
-        for name, row in _stored("permutation_importance_summary").iterrows()
-    ]
-
-
 def test_result() -> Rows:
     test, runs = _stored("test_scores"), _stored("cv_summary").loc["random_forest"]
-    facts = _stored("report_facts")["value"].astype(float)
-    always_low = {"macro_f1": "always_low_macro_f1", "accuracy": "always_low_accuracy"}
+    always_low = _stored("test_scores_always_low")["value"]
     return [
         [
             label,
             f"{test.loc[name, 'value']:.3f}",
             f"{test.loc[name, 'low']:.3f} to {test.loc[name, 'high']:.3f}",
             f"{runs[f'{name}_mean']:.3f}",
-            f"{facts[always_low[name]]:.3f}" if name in always_low else "\u2013",
+            f"{always_low[name]:.3f}",
         ]
         for name, label in SCORE_NAMES.items()
     ]
