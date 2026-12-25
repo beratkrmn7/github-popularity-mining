@@ -1,0 +1,4 @@
+,repositories,median_stars,median_age_days,median_days_since_push,median_size_kb,median_n_topics,median_description_length,organization_percent,homepage_percent,no_license_percent,actual_low_percent,actual_medium_percent,actual_high_percent
+"true positive (high, found)",136.0,3006.0,1875.0,1.0,71229.0,9.0,70.0,64.2156862745098,74.01960784313727,3.431372549019608,0.0,0.0,100.0
+"false negative (high, missed)",369.0,2007.0,1851.0,266.0,8046.0,4.0,62.0,39.205058717253834,38.843721770551035,19.873532068654022,0.0,0.0,100.0
+"false positive (not high, flagged)",832.3333333333334,53.0,1851.0,3.0,40299.0,7.0,69.0,50.86103323988787,58.790548658390065,9.090909090909092,64.27713255907088,35.722867440929114,0.0
