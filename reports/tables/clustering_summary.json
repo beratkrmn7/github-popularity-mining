@@ -1,0 +1,16 @@
+{
+  "k": 4,
+  "rows": 30248,
+  "silhouette_by_cluster": {
+    "1": 0.23149030267256757,
+    "2": 0.2787839851462685,
+    "3": 0.2445973880398382,
+    "4": 0.3162875633938069
+  },
+  "share_of_negative_silhouettes": 0.013257074847923829,
+  "k_chosen_with_two_level_columns": 9,
+  "share_placed_by_zero_rule": 0.7239156307855065,
+  "share_of_largest_cluster": 0.29992065591113465,
+  "ari_with_zero_groups": 0.5517435255052694,
+  "only_zero_or_not": false
+}

@@ -1,4 +1,4 @@
-"""Checks that the stored notebook was run from top to bottom and matches the stored data."""
+"""Checks that the stored notebooks were run from top to bottom and match the stored data."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ from src.split import TRAIN
 pytestmark = pytest.mark.integration
 
 COUNTS = ("stars", "forks", "open_issues")
-NOTEBOOK = config.PROJECT_ROOT / "notebooks" / "eda.ipynb"
+NOTEBOOKS = sorted((config.PROJECT_ROOT / "notebooks").glob("*.ipynb"))
 
 
-@pytest.fixture(scope="module")
-def code_cells() -> list:
-    notebook = nbformat.read(NOTEBOOK, as_version=4)
+@pytest.fixture(scope="module", params=NOTEBOOKS, ids=lambda path: path.stem)
+def code_cells(request) -> list:
+    notebook = nbformat.read(request.param, as_version=4)
     return [cell for cell in notebook.cells if cell.cell_type == "code"]
 
 

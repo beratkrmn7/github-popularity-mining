@@ -1,0 +1,9 @@
+change,ari_with_main_result
+two-level columns added,0.4530334463193575
+scaled by median and IQR,0.8995777325584061
+without empty-like rows,0.9880710031881685
+without age_days,0.7061274273448837
+without days_since_push,0.6663537254056515
+without size_kb,0.9180605386987135
+without n_topics,0.4506371429519156
+without description_length,0.5923485897403354
