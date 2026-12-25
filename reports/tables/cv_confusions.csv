@@ -1,0 +1,16 @@
+model,actual,low,medium,high
+most_frequent,low,77199,0,0
+most_frequent,medium,12030,0,0
+most_frequent,high,1515,0,0
+stratified,low,66477,9424,1298
+stratified,medium,10383,1482,165
+stratified,high,1273,214,28
+logistic_regression,low,49899,16117,11183
+logistic_regression,medium,4548,3487,3995
+logistic_regression,high,215,263,1037
+random_forest,low,59513,16081,1605
+random_forest,medium,6489,4649,892
+random_forest,high,341,766,408
+gradient_boosting,low,62947,13578,674
+gradient_boosting,medium,7765,3877,388
+gradient_boosting,high,608,680,227

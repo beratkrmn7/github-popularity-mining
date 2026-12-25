@@ -1,0 +1,27 @@
+{
+  "model": "random_forest",
+  "params": {
+    "class_weight": "balanced",
+    "max_features": 0.3,
+    "min_samples_leaf": 5
+  },
+  "rule": "highest mean macro F1 over 5 folds x 3 repetitions, grouped by day",
+  "mean_macro_f1": {
+    "most_frequent": 0.306472,
+    "stratified": 0.333991,
+    "logistic_regression": 0.363949,
+    "random_forest": 0.429948,
+    "gradient_boosting": 0.421602
+  },
+  "comparison_seeds": [
+    1,
+    2,
+    3
+  ],
+  "made_with": {
+    "repositories_clean.csv": "44207f9836add941cfa2044061c503bdcb998cc60227cdac7b53d70ff2f88b77",
+    "features.py": "ed4a18aa90fee46b009d49d514c95311fae81f2561d7a715e3c6d0f628646232",
+    "modelling.py": "d76dfbc334043b087c498214c5990a4dc2cda9c82ae8eef9ca0707be525cf75d",
+    "scikit-learn": "1.10.0"
+  }
+}
