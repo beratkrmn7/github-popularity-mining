@@ -78,10 +78,9 @@ population. Both therefore get a category of their own, and no imputer is needed
   unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
   up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
 - **Long descriptions:** 75 rows have a description of more than
-  350 characters, and the longest has 131,615.
-  [Third-party guides](https://slategit.com/blog/github-repo-description-character-limit-what-fits)
-  report 350 characters as the limit of the GitHub website, but the API
-  documentation names no limit. How these descriptions were created is unknown. They are kept.
+  350 characters, and the longest has 131,615. The 350 is
+  only a round descriptive threshold and not a documented limit. How these descriptions were
+  created is unknown. They are kept.
 - **Large repositories:** the median size is 1,398 KB and the largest is
   97,514,088 KB. 329 repositories report 0 KB. All are kept.
 

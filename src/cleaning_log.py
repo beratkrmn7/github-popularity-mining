@@ -15,8 +15,7 @@ from src.prepare import CLEAN_TABLE, RAW_TABLE, SPLIT_DAYS
 from src.split import BANDS, TEST, TRAIN, days_by_split
 
 LOG_PATH = config.PROJECT_ROOT / "docs" / "CLEANING_LOG.md"
-REPORTED_DESCRIPTION_LIMIT = 350
-LIMIT_SOURCE = "https://slategit.com/blog/github-repo-description-character-limit-what-fits"
+LONG_DESCRIPTION = 350  # a round descriptive threshold, not a documented limit
 N_LARGEST_DAYS = 5
 
 # Stable properties of a repository, without popularity counts, time of last push and archiving
@@ -162,7 +161,7 @@ def _unusual_values(raw: pd.DataFrame, table: pd.DataFrame) -> str:
     gap = (raw["created_at"] - raw["pushed_at"]).max()
     n_other_date = int((marked["days_since_push"] > marked["age_days"]).sum())
     lengths = table["description_length"]
-    n_long = int((lengths > REPORTED_DESCRIPTION_LIMIT).sum())
+    n_long = int((lengths > LONG_DESCRIPTION).sum())
     sizes = table["size_kb"]
     n_future = int((raw["pushed_at"] > raw["collected_at"]).sum())
     n_negative = int((raw.select_dtypes("number") < 0).to_numpy().sum())
@@ -176,10 +175,9 @@ def _unusual_values(raw: pd.DataFrame, table: pd.DataFrame) -> str:
   unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
   up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
 - **Long descriptions:** {n_long} rows have a description of more than
-  {REPORTED_DESCRIPTION_LIMIT} characters, and the longest has {lengths.max():,}.
-  [Third-party guides]({LIMIT_SOURCE})
-  report {REPORTED_DESCRIPTION_LIMIT} characters as the limit of the GitHub website, but the API
-  documentation names no limit. How these descriptions were created is unknown. They are kept.
+  {LONG_DESCRIPTION} characters, and the longest has {lengths.max():,}. The {LONG_DESCRIPTION} is
+  only a round descriptive threshold and not a documented limit. How these descriptions were
+  created is unknown. They are kept.
 - **Large repositories:** the median size is {sizes.median():,.0f} KB and the largest is
   {sizes.max():,} KB. {int((sizes == 0).sum()):,} repositories report 0 KB. All are kept.
 
