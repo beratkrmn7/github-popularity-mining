@@ -34,7 +34,7 @@ py -3.12 -m venv .venv
 pip install -r requirements.txt
 ```
 
-On macOS or Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`.
+On macOS or Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`. We did not test this.
 
 ## GitHub token
 
@@ -85,7 +85,9 @@ Run a notebook with:
 jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
 ```
 
-**To rebuild only the tables, figures and text of the report**, steps 8 and 9 are enough.
+The longest steps took about 10 minutes (`run_clustering`), 8 minutes (`tune`) and 4 minutes each (`compare` and `explain`) on our computer.
+
+**To rebuild only the summary tables, figures and text of the report**, steps 8 and 9 are enough.
 
 Two steps are protected on purpose:
 
@@ -108,7 +110,7 @@ No result is typed into the report or the slides. Both quote cells of `reports/t
 | Check with exchanged stars | 1 to 20 |
 | Subsamples for the Shapiro-Wilk test | 0 to 199 |
 
-For the train/test split, `StratifiedGroupKFold` ignores the seed for these data (Amendment 4 in the proposal). With the package versions in `requirements.txt` the results are the same on every run. Only the measured training times differ. Figures may use another font on other systems.
+For the train/test split, `StratifiedGroupKFold` ignores the seed for these data (Amendment 4 in the proposal). We ran the steps from step 2 on again in a fresh clone on the same computer, except for the final test, and got the same tables. Only the measured training times and the last digits of two inertia values of K-means differed. Figures may use another font on other systems.
 
 ## Tests
 
