@@ -11,7 +11,10 @@
 #let accent = rgb("#0f4a96")
 #let quiet = rgb("#555555")
 
-#set document(title: "Predicting the Popularity Band of GitHub Repositories")
+#set document(
+  title: "Predicting the Popularity Band of GitHub Repositories",
+  date: datetime(year: 2026, month: 12, day: 25), // fixed, so that two builds do not differ
+)
 #set page(
   paper: "a4",
   margin: (x: 2.4cm, top: 2.2cm, bottom: 2.2cm),
@@ -483,7 +486,7 @@ Next steps could be: (1) collect the same repositories again after some months, 
 
 = Data dictionary
 
-@tab-dictionary defines every field of the analysis table.
+@tab-dictionary defines every field of the analysis table. @tab-features is the final list of predictors with their preparation.
 
 #figure(
   grid-table(
@@ -515,6 +518,15 @@ Next steps could be: (1) collect the same repositories again after some months, 
   ),
   caption: [All fields of `data/processed/repositories_clean.csv`. The source of every field is the search endpoint. The raw table is described in `docs/DATA_DICTIONARY.md`.],
 ) <tab-dictionary>
+
+#stored-table(
+  "features",
+  (1.2fr, 1fr, 2.2fr),
+  (left, left, left),
+  ("Predictor", "Type", "Preparation, fitted on the training rows"),
+  [Final list of predictors. "Reference" is the level that has no column of its own.],
+  size: 8.5pt,
+) <tab-features>
 
 = Additional exploratory results
 
