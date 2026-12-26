@@ -12,6 +12,10 @@ from src import anomaly, config, run_anomaly
 
 pytestmark = pytest.mark.integration
 
+# On Linux, LOF scores of some rows differ slightly from the stored ones, which were computed on
+# Windows. The order of equally distant neighbours is the likely reason.
+SCORE_TOLERANCES = {"isolation_forest": 1e-6, "lof": 0.02}
+
 
 @pytest.fixture(scope="module")
 def rows() -> pd.DataFrame:
@@ -38,11 +42,24 @@ def stored(name: str, **options) -> pd.DataFrame:
     return pd.read_csv(config.TABLES_DIR / f"{name}.csv", **options)
 
 
-@pytest.mark.parametrize("method", list(anomaly.METHODS))
-def test_stored_scores_match_a_new_run(rows, scores, method):
-    fresh = anomaly.METHODS[method](anomaly.feature_matrix(rows))
+@pytest.fixture(scope="module")
+def fresh_scores(rows) -> dict[str, np.ndarray]:
+    values = anomaly.feature_matrix(rows)
+    return {name: method(values) for name, method in anomaly.METHODS.items()}
 
-    assert scores[method].to_numpy() == pytest.approx(fresh, abs=1e-6)
+
+@pytest.mark.parametrize("method", list(anomaly.METHODS))
+def test_stored_scores_match_a_new_run(scores, fresh_scores, method):
+    expected = pytest.approx(fresh_scores[method], abs=SCORE_TOLERANCES[method])
+
+    assert scores[method].to_numpy() == expected
+
+
+@pytest.mark.parametrize("method", list(anomaly.METHODS))
+def test_a_new_run_flags_exactly_the_stored_repositories(flags, fresh_scores, method):
+    fresh = anomaly.flag(fresh_scores[method])
+
+    assert np.flatnonzero(fresh).tolist() == np.flatnonzero(flags[method]).tolist()
 
 
 def test_number_of_neighbours_is_larger_than_any_group_of_identical_rows(summary):
