@@ -29,6 +29,7 @@ from pypdf import PdfReader
 from src import config
 from src.build_report import GENERATED, PDF, REPORT_DIR, SOURCE
 from src.check_tables import check_tables
+from src.cover import read_cover
 
 FIXED_NUMBERS = REPORT_DIR / "fixed_numbers.csv"
 CHECKED = REPORT_DIR / "number_check.csv"
@@ -45,7 +46,7 @@ def main() -> None:
         *(f"{row['reference']}: shown {row['shown']}" for row in quoted if row["agrees"] == "no"),
         *check_tables(generated["tables"], source),
         *check_typed(numbers(typed_text()), read_fixed(FIXED_NUMBERS)),
-        *check_pdf(PDF, generated, read_fixed(FIXED_NUMBERS)),
+        *check_pdf(PDF, generated, with_cover(read_fixed(FIXED_NUMBERS))),
         *check_labels(source),
     ]
     write_rows(CHECKED, quoted)
@@ -147,6 +148,11 @@ def numbers(text: str) -> Counter[str]:
 def read_fixed(path: Path) -> dict[str, int]:
     with path.open(encoding="utf-8", newline="") as file:
         return {row["number"]: int(row["times"]) for row in csv.DictReader(file)}
+
+
+def with_cover(fixed: Mapping[str, int]) -> Counter[str]:
+    """Add the numbers of the cover details, such as a course code or a date."""
+    return Counter(fixed) + numbers(" ".join(read_cover().values()))
 
 
 def write_rows(path: Path, rows: Iterable[Mapping[str, str]]) -> None:

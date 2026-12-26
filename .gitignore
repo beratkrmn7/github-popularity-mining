@@ -23,5 +23,11 @@ htmlcov/
 handout.pdf
 *handout*.pdf
 
+# Handed in through the course system, not published here. Built by src.build_report and
+# src.build_slides. cover.json holds the personal details of the cover.
+report/report.pdf
+report/presentation.pptx
+report/cover.json
+
 # Collector working files (resume cache, cool-down marker)
 data/raw/.cache/

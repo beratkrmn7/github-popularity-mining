@@ -126,8 +126,9 @@ def test_typed_numbers_are_on_the_reviewed_list() -> None:
     )
 
 
+@pytest.mark.skipif(not build_report.PDF.exists(), reason="run python -m src.build_report first")
 def test_pdf_has_no_other_number_and_the_right_length(source: str, generated: dict) -> None:
-    fixed = check_report.read_fixed(check_report.FIXED_NUMBERS)
+    fixed = check_report.with_cover(check_report.read_fixed(check_report.FIXED_NUMBERS))
 
     assert check_report.check_pdf(build_report.PDF, generated, fixed) == []
     assert check_report.check_labels(source) == []

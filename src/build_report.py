@@ -17,6 +17,7 @@ import re
 import typst
 
 from src import config, report_tables
+from src.cover import read_cover
 from src.quotes import render
 
 REPORT_DIR = config.PROJECT_ROOT / "report"
@@ -56,7 +57,8 @@ def write_values() -> None:
 
 
 def compile_pdf() -> None:
-    typst.compile(SOURCE, output=PDF, root=config.PROJECT_ROOT)
+    cover = json.dumps(list(read_cover().items()))
+    typst.compile(SOURCE, output=PDF, root=config.PROJECT_ROOT, sys_inputs={"cover": cover})
 
 
 def references(text: str) -> list[tuple[str, str]]:

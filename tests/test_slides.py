@@ -5,10 +5,13 @@ from pptx import Presentation
 from pptx.util import Pt
 
 from src import build_slides, check_slides
-from src.check_report import check_quotes, check_typed, read_fixed
+from src.check_report import check_quotes, check_typed, read_fixed, with_cover
 from src.slide_kit import Deck
 
 SMALLEST_TEXT = Pt(14)
+needs_slides = pytest.mark.skipif(
+    not build_slides.SLIDES.exists(), reason="run python -m src.build_slides first"
+)
 
 
 @pytest.fixture(scope="module")
@@ -31,17 +34,19 @@ def test_every_quoted_number_agrees_with_its_table(deck: Deck) -> None:
 
 
 def test_typed_numbers_are_on_the_reviewed_list(deck: Deck) -> None:
-    fixed = read_fixed(check_slides.FIXED_NUMBERS)
+    fixed = with_cover(read_fixed(check_slides.FIXED_NUMBERS))
 
     assert check_typed(check_slides.typed_numbers(deck), fixed) == []
 
 
+@needs_slides
 def test_saved_slides_are_current_and_have_the_right_length(deck: Deck) -> None:
-    fixed = read_fixed(check_slides.FIXED_NUMBERS)
+    fixed = with_cover(read_fixed(check_slides.FIXED_NUMBERS))
 
     assert check_slides.check_file(build_slides.SLIDES, deck, fixed) == []
 
 
+@needs_slides
 def test_every_slide_has_a_title_and_notes_and_readable_text() -> None:
     presentation = Presentation(str(build_slides.SLIDES))
 
@@ -60,6 +65,7 @@ def test_every_slide_has_a_title_and_notes_and_readable_text() -> None:
         assert min(sizes, default=SMALLEST_TEXT) >= SMALLEST_TEXT
 
 
+@needs_slides
 def test_shapes_stay_on_the_slide() -> None:
     presentation = Presentation(str(build_slides.SLIDES))
 

@@ -14,6 +14,7 @@ from pptx.enum.text import MSO_ANCHOR
 
 from src import config
 from src.build_report import REPORT_DIR
+from src.cover import read_cover
 from src.slide_kit import (
     BLUE,
     CLOSING,
@@ -83,6 +84,10 @@ def opening(deck: Deck) -> None:
         left = 0.6 + i * 4.1
         deck.text((left, 4.75, 3.8, 0.95), number, 54, color=WHITE, bold=True)
         deck.text((left, 5.75, 3.8, 0.5), label, 18, color=LIGHT_BLUE)
+    cover = [f"{name}: {value}" for name, value in read_cover().items()]
+    lines = ["   \u00b7   ".join(part) for part in (cover[:2], cover[2:]) if part]
+    if lines:
+        deck.text((0.6, 6.5, 12.1, 0.7), lines, 16, color=WHITE, gap=4)
 
 
 def bands(deck: Deck) -> None:

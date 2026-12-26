@@ -15,7 +15,14 @@ from pptx import Presentation
 
 from src.build_report import REPORT_DIR
 from src.build_slides import SLIDES, build
-from src.check_report import check_quotes, check_typed, numbers, read_fixed, write_rows
+from src.check_report import (
+    check_quotes,
+    check_typed,
+    numbers,
+    read_fixed,
+    with_cover,
+    write_rows,
+)
 from src.slide_kit import QUOTE, Deck
 
 FIXED_NUMBERS = REPORT_DIR / "slides_fixed_numbers.csv"
@@ -28,7 +35,7 @@ MINUTES_ALLOWED = (8, 10)
 def main() -> None:
     deck = build()
     quoted = check_quotes(deck.quotes)
-    fixed = read_fixed(FIXED_NUMBERS)
+    fixed = with_cover(read_fixed(FIXED_NUMBERS))
     problems = [
         *(f"{row['reference']}: shown {row['shown']}" for row in quoted if row["agrees"] == "no"),
         *check_typed(typed_numbers(deck), fixed),

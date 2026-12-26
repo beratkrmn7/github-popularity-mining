@@ -1,7 +1,8 @@
 // Source of report.pdf. Build it with: python -m src.build_report
 // Results are never typed here. val, num and pct look up a cell of a stored table.
 
-#let author = "" // optional: names of the team members, shown under the title
+// Course, instructor, author, section and due date come from report/cover.json, see src/cover.py.
+#let cover = json(bytes(sys.inputs.at("cover", default: "[]")))
 #let generated = json("generated.json")
 #let typed-only = "typed-only" in sys.inputs // used by src/check_report.py: hides all results
 #let val(ref, spec) = if typed-only { "" } else { generated.values.at(ref + "|" + spec) }
@@ -78,7 +79,16 @@
   #text(20pt, weight: "bold", fill: accent)[Predicting the Popularity Band \ of GitHub Repositories]
   #v(0.2em)
   #text(12pt)[Data mining course project]
-  #if author != "" [ \ #author ]
+  #if cover.len() > 0 {
+    set text(10.5pt)
+    grid(
+      columns: 2,
+      align: (right, left),
+      column-gutter: 0.8em,
+      row-gutter: 0.55em,
+      ..cover.map(((label, value)) => (text(fill: quiet, label), value)).flatten()
+    )
+  }
   #v(0.1em)
   #text(10pt, fill: quiet)[
     Data accessed on 24 December 2026 \
