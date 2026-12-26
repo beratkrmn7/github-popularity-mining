@@ -1,19 +1,20 @@
 # Submission checklist
 
-Every requirement of the course handout and the file that shows how it is met. Sections, tables and figures refer to [report/report.pdf](../report/report.pdf).
+Every requirement of the course handout and the file that shows how it is met. Sections, tables and figures refer to `report/report.pdf`. This file and the slides are handed in through the course system and are not in the repository. The [README](../README.md) explains how to build them.
 
 **Status:** ✅ met · ⚠️ met with a remark · ❌ open
 
 ## Open points
 
-These need a decision or information from the team.
+These need a decision, information or an action from me.
 
 | Status | Point | What is missing |
 |---|---|---|
-| ❌ | Cover information | Course, instructor, team members, section and due date are not in the report or on the slides, because the project files do not contain them. Names can be set in line 4 of [report.typ](../report/report.typ) (`author`), followed by `python -m src.build_report --text` |
+| ❌ | Cover information | The report and the first slide have a place for course, instructor, author, section and due date, but the values are still missing. They go into `report/cover.json`, which Git ignores ([cover.py](../src/cover.py)). Then repeat steps 8 and 9 of the [README](../README.md) |
+| ❌ | Hand-in | Upload the report, the slides, the code and the data to the course system |
 | ❌ | "Proposal and source approval" (milestone, week 1) | The repository contains the proposal, but no record of an approval by the instructor |
 | ⚠️ | Suggested schedule of eight weeks | The Git history shows that the work was done on 24 and 25 December 2026. The order of the phases was kept |
-| ⚠️ | Individual understanding | Every team member must be able to explain the project. No file can show this |
+| ⚠️ | Individual understanding | I must be able to explain every step of the project. No file can show this |
 | ⚠️ | Length of the talk | The notes were counted (about 9 minutes at 125 words per minute), but the talk has not been rehearsed |
 | ⚠️ | Sharing the raw table | GitHub's terms neither clearly allow nor forbid it. See [ETHICS.md](ETHICS.md), section 7 |
 
@@ -22,7 +23,7 @@ These need a decision or information from the team.
 | Status | Requirement | Evidence |
 |---|---|---|
 | ✅ | Research question, unit of analysis and target are explicit | [PROPOSAL.md](PROPOSAL.md), sections 1 and 2; report, section 1 |
-| ✅ | Data collected by ourselves from a documented public API | [collect.py](../src/collect.py), [request_log.csv](../data/raw/request_log.csv), [COLLECTION_LOG.md](COLLECTION_LOG.md) |
+| ✅ | Data collected by myself from a documented public API | [collect.py](../src/collect.py), [request_log.csv](../data/raw/request_log.csv), [COLLECTION_LOG.md](COLLECTION_LOG.md) |
 | ✅ | Terms and robots.txt checked, no restriction bypassed | [ETHICS.md](ETHICS.md). No scraping was done |
 | ✅ | At least 1,000 usable records | 37,793 repositories, [CLEANING_LOG.md](CLEANING_LOG.md), section 1 |
 | ✅ | At least 4 numeric predictors, 3 categorical predictors and a target | 5 numeric, 5 categorical, [modelling_features.csv](../reports/tables/modelling_features.csv) |
@@ -95,7 +96,7 @@ These need a decision or information from the team.
 | ⚠️ | Tuning of every model | [search_results.csv](../reports/tables/search_results.csv). Some best settings lie at the edge of the grid, so a wider search might find better ones |
 | ✅ | Comparison with the baseline on the test days | [test_scores_always_low.csv](../reports/tables/test_scores_always_low.csv). The model wins in macro F1 and loses in accuracy and weighted F1 |
 | ✅ | Per-class results, macro and weighted F1, confusion matrix, precision-recall curves | [test_scores.csv](../reports/tables/test_scores.csv), [test_confusion.csv](../reports/tables/test_confusion.csv), [cv_precision_recall.png](../reports/figures/cv_precision_recall.png) |
-| ⚠️ | ROC-AUC | Not reported. The handout asks for it in binary tasks. We have three classes and report average precision for the rare high band |
+| ⚠️ | ROC-AUC | Not reported. The handout asks for it in binary tasks. This project has three classes and reports average precision for the rare high band |
 | ✅ | Variance across folds, training cost, interpretability | [cv_fold_scores.csv](../reports/tables/cv_fold_scores.csv), [training_time.csv](../reports/tables/training_time.csv) |
 | ✅ | False positives and false negatives explained | [test_high_band_errors.csv](../reports/tables/test_high_band_errors.csv); report, section 6 |
 | ✅ | Feature importance without causal claims | [permutation_importance.csv](../reports/tables/permutation_importance.csv) |
@@ -108,17 +109,17 @@ These need a decision or information from the team.
 | ✅ | Definition of "unusual", fixed before the results | [PROPOSAL.md](PROPOSAL.md), Amendment 5 |
 | ✅ | Two methods compared | Isolation Forest and Local Outlier Factor, [anomaly_agreement.csv](../reports/tables/anomaly_agreement.csv) |
 | ✅ | Sensitivity | [anomaly_sensitivity.csv](../reports/tables/anomaly_sensitivity.csv) |
-| ⚠️ | Validation | There are no labels. We used artificial anomalies, [anomaly_check.csv](../reports/tables/anomaly_check.csv), and a review of metadata. Both methods find few of the artificial anomalies |
+| ⚠️ | Validation | There are no labels. I used artificial anomalies, [anomaly_check.csv](../reports/tables/anomaly_check.csv), and a review of metadata. Both methods find few of the artificial anomalies |
 | ✅ | Score plot and review of flagged cases | [anomaly_scores.png](../reports/figures/anomaly_scores.png), [anomaly_examples.csv](../reports/tables/anomaly_examples.csv) |
 
 ## Final deliverables
 
 | Status | Deliverable | Evidence |
 |---|---|---|
-| ✅ | Report: 8 to 15 pages without appendices, all sections, captions | [report.pdf](../report/report.pdf). [check_report.py](../src/check_report.py) counts the pages and checks that every figure and table is mentioned |
+| ✅ | Report: 8 to 15 pages without appendices, all sections, captions | `report/report.pdf`, built from [report.typ](../report/report.typ). [check_report.py](../src/check_report.py) counts the pages and checks that every figure and table is mentioned |
 | ✅ | Ethics note | Report, section 2 |
 | ✅ | References and appendices | [references.bib](../report/references.bib); Appendices A to F |
 | ✅ | Code with environment and execution order | [requirements.txt](../requirements.txt), [README.md](../README.md) |
 | ✅ | Raw data, cleaned data and data dictionary | [data/](../data/), [DATA_DICTIONARY.md](DATA_DICTIONARY.md) |
 | ✅ | README: installation, token, stages, seeds, access date | [README.md](../README.md) |
-| ✅ | Presentation of 8 to 10 minutes with all requested parts | [presentation.pptx](../report/presentation.pptx) |
+| ✅ | Presentation of 8 to 10 minutes with all requested parts | `report/presentation.pptx`, built by [build_slides.py](../src/build_slides.py) |

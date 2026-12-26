@@ -6,12 +6,13 @@ A data mining course project. **Question:** can the characteristics of a GitHub 
 
 | Read this | For |
 |---|---|
-| [report/report.pdf](report/report.pdf) | the full report |
-| [report/presentation.pptx](report/presentation.pptx) | ten slides with speaker notes |
+| [report/report.typ](report/report.typ) | the source text of the report |
 | [docs/PROPOSAL.md](docs/PROPOSAL.md) | the plan and its five dated amendments |
 | [docs/ETHICS.md](docs/ETHICS.md) | terms, personal data and request behaviour |
 | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | every field of every data file |
 | [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) | where each requirement is met, and what is missing |
+
+The finished report (`report/report.pdf`) and the slides (`report/presentation.pptx`) are handed in through the course system and are not in this repository. Step 8 below builds both.
 
 ## Data
 
@@ -34,7 +35,7 @@ py -3.12 -m venv .venv
 pip install -r requirements.txt
 ```
 
-On macOS or Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`. We did not test this.
+On macOS or Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`. The tests were also run on Ubuntu 24.04. macOS was not tested.
 
 ## GitHub token
 
@@ -85,7 +86,7 @@ Run a notebook with:
 jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
 ```
 
-The longest steps took about 10 minutes (`run_clustering`), 8 minutes (`tune`) and 4 minutes each (`compare` and `explain`) on our computer.
+The longest steps took about 10 minutes (`run_clustering`), 8 minutes (`tune`) and 4 minutes each (`compare` and `explain`) on my computer.
 
 **To rebuild only the summary tables, figures and text of the report**, steps 8 and 9 are enough.
 
@@ -93,6 +94,14 @@ Two steps are protected on purpose:
 
 - **Collection.** Raw data are never overwritten. A new collection in an empty `data/raw/` gives other numbers, because stars and pushes change every day.
 - **Final test.** The model was applied to the test days once, after it was committed. The script refuses to run while its results exist.
+
+### Cover details
+
+Course, instructor, author, section and due date are personal, so they are read from `report/cover.json`, which Git ignores. Create the file, fill in the fields and repeat steps 8 and 9. Without the file, or for an empty field, nothing is shown.
+
+```json
+{"Course": "", "Instructor": "", "Prepared by": "", "Section": "", "Due date": ""}
+```
 
 ### Where the numbers of the report come from
 
@@ -110,7 +119,7 @@ No result is typed into the report or the slides. Both quote cells of `reports/t
 | Check with exchanged stars | 1 to 20 |
 | Subsamples for the Shapiro-Wilk test | 0 to 199 |
 
-For the train/test split, `StratifiedGroupKFold` ignores the seed for these data (Amendment 4 in the proposal). We ran the steps from step 2 on again in a fresh clone on the same computer, except for the final test, and got the same tables. Only the measured training times and the last digits of two inertia values of K-means differed. Figures may use another font on other systems.
+For the train/test split, `StratifiedGroupKFold` ignores the seed for these data (Amendment 4 in the proposal). I ran the steps from step 2 on again in a fresh clone on the same computer, except for the final test, and got the same tables. Only the measured training times and the last digits of two inertia values of K-means differed. Figures may use another font on other systems.
 
 ## Tests
 
@@ -118,7 +127,9 @@ For the train/test split, `StratifiedGroupKFold` ignores the seed for these data
 pytest
 ```
 
-The tests cover the code and also compare stored results with a new computation. No test uses the network.
+The tests cover the code and also compare stored results with a new computation. No test uses the network. The tests of the finished report and slides are skipped until step 8 has built these two files.
+
+**LOF on Linux.** The stored scores were computed on Windows. On Linux, the LOF scores of 222 of the 37,793 repositories differ from them by at most 0.001. The likely reason is the order of equally distant neighbours. The same repositories are flagged. The test therefore allows a difference of 0.02 for LOF, and a second test requires that exactly the same repositories are flagged.
 
 ## Folders
 
@@ -128,6 +139,6 @@ The tests cover the code and also compare stored results with a new computation.
 | `src/` | all scripts and functions |
 | `notebooks/` | executed notebooks: exploration, clustering, classification, anomaly detection |
 | `reports/` | result tables, notebook figures and the chosen model |
-| `report/` | report with its source, figures of the report, slides and number checks |
+| `report/` | source and figures of the report, and the number checks of report and slides |
 | `docs/` | proposal, ethics, logs, data dictionary and checklist |
 | `tests/` | automated tests |
