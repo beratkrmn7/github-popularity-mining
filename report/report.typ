@@ -101,7 +101,7 @@
   #text(12pt, weight: "bold", fill: accent)[Abstract]
 
   *Question.* Can the characteristics of a GitHub repository predict its popularity band (low: 10 to 99 stars, medium: 100 to 999, high: 1,000 or more)?
-  *Data.* We collected #num("facts:rows") public repositories through the official GitHub API: all repositories with at least 10 stars that were created on #num("facts:days") random days from 2019 to 2025.
+  *Data.* I collected #num("facts:rows") public repositories through the official GitHub API: all repositories with at least 10 stars that were created on #num("facts:days") random days from 2019 to 2025.
   *Methods.* Exploratory analysis, a Mann-Whitney test, K-means and Ward clustering, three classifiers against two baselines, and anomaly detection with two methods. The rules were written down in advance, with one later correction (Section 2.5), and the test days were used once to evaluate a model.
 
   *Findings.*
@@ -124,13 +124,13 @@ GitHub users can mark a repository with a star. Stars are a visible sign of popu
 
 *Imbalance.* #pct("facts:low_percent") of the repositories are in the low band, #pct("facts:medium_percent") in the medium band and only #pct("facts:high_percent") (#num("facts:high")) in the high band. This decides which metrics are useful (Section 6).
 
-*How we worked.* The question, the target and the sampling plan were committed to a public repository before the first request. Rules for each later step were added as dated amendments (Section 2.5). Every result in this report is read by a script from the stored tables.
+*How I worked.* The question, the target and the sampling plan were committed to Git before the first request. Rules for each later step were added as dated amendments (Section 2.5). Every result in this report is read by a script from the stored tables.
 
 = Data source, collection and ethics
 
 == Source and collection
 
-The data come from one endpoint of the GitHub REST API (version 2026-03-10), `GET https://api.github.com/search/repositories` @githubsearch. For each sampled day we sent this query:
+The data come from one endpoint of the GitHub REST API (version 2026-03-10), `GET https://api.github.com/search/repositories` @githubsearch. For each sampled day I sent this query:
 
 #align(center)[`is:public stars:>=10 created:<day>T00:00:00Z..<day>T23:59:59Z`]
 
@@ -138,17 +138,17 @@ Forks are excluded by the search and checked again by the collector. The API ret
 
 == Sampling
 
-A search returns at most 1,000 results, so the population cannot be listed directly, and lists of the most starred or most recent projects would be biased. We therefore drew a *cluster sample*: #num("facts:days") random days (seed 42), balanced over the seven years, and _all_ matching repositories of each day. A day holds #num("facts:smallest_day") to #num("facts:largest_day") repositories, #num("facts:rows_per_day") on average.
+A search returns at most 1,000 results, so the population cannot be listed directly, and lists of the most starred or most recent projects would be biased. I therefore drew a *cluster sample*: #num("facts:days") random days (seed 42), balanced over the seven years, and _all_ matching repositories of each day. A day holds #num("facts:smallest_day") to #num("facts:largest_day") repositories, #num("facts:rows_per_day") on average.
 
 The price is that repositories from the same day are not independent. They share their age and the events of that day. Intervals and validation in this report therefore work with whole days.
 
 == Ethics note
 
-- *Source and terms.* We used only the official API with one personal access token. The Acceptable Use Policies of GitHub allow researchers to use public, non-personal information if the resulting publications are open access @githubaup. Code, data and report are public.
-- *No scraping.* No web page was scraped, and no restriction was bypassed. A robots.txt check is only required for scraping. We looked anyway: `api.github.com` publishes no such file.
+- *Source and terms.* I used only the official API with one personal access token. The Acceptable Use Policies of GitHub allow researchers to use public, non-personal information if the resulting publications are open access @githubaup. Code, data and the source text of this report are public.
+- *No scraping.* No web page was scraped, and no restriction was bypassed. A robots.txt check is only required for scraping. I looked anyway: `api.github.com` publishes no such file.
 - *Request pacing.* One request at a time and at most 25 searches per minute (the limit is 30 @githublimits), with timeouts and a full stop on HTTP 403 or 429. The token was never stored.
 - *Personal data.* Names of owners and repositories, links, topic names and descriptions were dropped in memory and never written to disk. Only the length of a description and the number of topics were kept.
-- *Remaining limits.* The numeric repository ID in the raw table could be looked up on GitHub, so that table is pseudonymous and not anonymous. We did not look up any repository. Owners were not asked for consent. We found no clause that clearly allows or forbids sharing a small derived table. If GitHub or the instructor objects, we will replace it by its schema and a small sample.
+- *Remaining limits.* The numeric repository ID in the raw table could be looked up on GitHub, so that table is pseudonymous and not anonymous. I did not look up any repository. Owners were not asked for consent. I found no clause that clearly allows or forbids sharing a small derived table. If GitHub or the instructor objects, I will replace it by its schema and a small sample.
 
 == Data dictionary
 
@@ -178,7 +178,7 @@ The price is that repositories from the same day are not independent. They share
 
 == Changes to the plan
 
-The plan was changed five times (@tab-changes). Each change is a dated amendment in `docs/PROPOSAL.md` with its own commit, and the original text was kept. Four of them were written before the results they affect existed. *Amendment 4 is the exception:* it corrects a mistake that we found in a first run, whose scores we had already seen.
+The plan was changed five times (@tab-changes). Each change is a dated amendment in `docs/PROPOSAL.md` with its own commit, and the original text was kept. Four of them were written before the results they affect existed. *Amendment 4 is the exception:* it corrects a mistake that I found in a first run, whose scores I had already seen.
 
 #figure(
   grid-table(
@@ -202,7 +202,7 @@ The plan was changed five times (@tab-changes). Each change is a dated amendment
 - *Survival.* Repositories that were deleted or made private before the collection are missing.
 - *Snapshot.* All fields were observed at one moment, together with the stars.
 - *Unknown owners.* One owner may appear on several days. Owners are not stored for privacy, so this dependence cannot be measured.
-- *Noisy popularity.* Research has found millions of suspected fake stars on GitHub @he2026. We treat stars as a noisy signal and accuse no repository.
+- *Noisy popularity.* Research has found millions of suspected fake stars on GitHub @he2026. I treat stars as a noisy signal and accuse no repository.
 
 = Cleaning and preprocessing
 
@@ -246,7 +246,7 @@ All variables are counts, sizes or durations with a true zero, so the CV is defi
 
 @fig-hist shows why some variables are transformed. On the original scale, a single bar holds nearly all sizes. After the transformation the distribution of `size_kb` is almost symmetric (skewness #val("skewness:size_kb:after log1p", ".2f")). For `days_since_push` the transformation would make the skewness worse, so this field stays in days.
 
-*Normality.* The D'Agostino-Pearson test rejects normality for all five numeric predictors ($p < 0.001$). With about 30,000 rows even tiny deviations are significant, so we also looked at Q-Q plots and at Shapiro-Wilk tests on small subsamples (Appendix C). Only the transformed size comes near a normal distribution, and it is still rejected in most subsamples. We therefore use methods that do not need normality.
+*Normality.* The D'Agostino-Pearson test rejects normality for all five numeric predictors ($p < 0.001$). With about 30,000 rows even tiny deviations are significant, so I also looked at Q-Q plots and at Shapiro-Wilk tests on small subsamples (Appendix C). Only the transformed size comes near a normal distribution, and it is still rejected in most subsamples. I therefore use methods that do not need normality.
 
 *Outliers.* The 1.5 × IQR rule flags #num("outliers:stars:n_high") star counts (#val("outliers:stars:flagged_percent", ".0f")%), among them every highly popular repository, and #num("outliers:size_kb:n_high") sizes, of which only #num("outliers:log1p(size_kb):n_high") remain after the transformation. The flags describe skewed distributions and not errors. *All values were retained:* removing the flagged star counts would remove the whole high band.
 
@@ -258,7 +258,7 @@ All variables are counts, sizes or durations with a true zero, so the CV is defi
 
 #picture("box_plots", [Numeric predictors by popularity band on the training days. Whiskers reach 1.5 IQR.]) <fig-box>
 
-A weak correlation over all repositories can hide a large difference at the top. In @fig-box the median time since the last push falls from #num("medians_by_band_training_days:low:days_since_push") days in the low band to #num("medians_by_band_training_days:high:days_since_push") days in the high band. Popular repositories are also larger and have more topics. Age and description length hardly differ. All boxes overlap strongly, so no single predictor separates the bands. A scatter plot of age, last push and stars is in Appendix C. It also shows that many last pushes fall into December 2022 and January 2023. One possible reason for the January part are automated security updates after the advisory for the package json5 @json5. We did not verify this, and it cannot explain the peak on 8 December.
+A weak correlation over all repositories can hide a large difference at the top. In @fig-box the median time since the last push falls from #num("medians_by_band_training_days:low:days_since_push") days in the low band to #num("medians_by_band_training_days:high:days_since_push") days in the high band. Popular repositories are also larger and have more topics. Age and description length hardly differ. All boxes overlap strongly, so no single predictor separates the bands. A scatter plot of age, last push and stars is in Appendix C. It also shows that many last pushes fall into December 2022 and January 2023. One possible reason for the January part are automated security updates after the advisory for the package json5 @json5. I did not verify this, and it cannot explain the peak on 8 December.
 
 == Hypothesis test and confidence interval
 
@@ -266,11 +266,11 @@ A weak correlation over all repositories can hide a large difference at the top.
 
 *Hypotheses.* H#sub[0]: both groups have the same distribution of stars. H#sub[1]: the distributions differ. Two-sided, $alpha = 0.05$.
 
-*Test.* Mann-Whitney U compares ranks, so the skewness of stars is no problem. It assumes independent observations, and this is *not met* here, because repositories from the same day are related. The p-value is therefore not exact. The comparison was planned for all #num("facts:days") days. The relation between owner type and stars was therefore already seen on the test days, but the model was chosen on the training days only. We rely on the effect size, with a 95% interval from a bootstrap that resamples whole days (10,000 resamples, seed 42, percentile method) @cameron2008.
+*Test.* Mann-Whitney U compares ranks, so the skewness of stars is no problem. It assumes independent observations, and this is *not met* here, because repositories from the same day are related. The p-value is therefore not exact. The comparison was planned for all #num("facts:days") days. The relation between owner type and stars was therefore already seen on the test days, but the model was chosen on the training days only. I rely on the effect size, with a 95% interval from a bootstrap that resamples whole days (10,000 resamples, seed 42, percentile method) @cameron2008.
 
 *Result.* $U$ = #num("owner_type_comparison:u_statistic:all repositories"), $p < 0.001$, so H#sub[0] is rejected. The effect is small: the rank-biserial correlation is #val("owner_type_comparison:rank_biserial:all repositories", ".3f") (95% interval #val("owner_type_comparison:rank_biserial_low:all repositories", ".3f") to #val("owner_type_comparison:rank_biserial_high:all repositories", ".3f")), and the medians are #num("owner_type_comparison:median_organization:all repositories") and #num("owner_type_comparison:median_user:all repositories") stars.
 
-*Confidence interval.* The estimated quantity is the difference between the shares of highly popular repositories. It is #val("owner_type_comparison:high_share_organization:all repositories", ".1%") for organizations and #val("owner_type_comparison:high_share_user:all repositories", ".1%") for users. The difference is #val("owner_type_comparison:difference:all repositories", ".1%").trim("%") percentage points (95% interval #val("owner_type_comparison:difference_low:all repositories", ".1%").trim("%") to #val("owner_type_comparison:difference_high:all repositories", ".1%").trim("%")). If we repeated the sampling many times, about 95% of such intervals would contain the true difference. Without the empty-like repositories the results are practically the same.
+*Confidence interval.* The estimated quantity is the difference between the shares of highly popular repositories. It is #val("owner_type_comparison:high_share_organization:all repositories", ".1%") for organizations and #val("owner_type_comparison:high_share_user:all repositories", ".1%") for users. The difference is #val("owner_type_comparison:difference:all repositories", ".1%").trim("%") percentage points (95% interval #val("owner_type_comparison:difference_low:all repositories", ".1%").trim("%") to #val("owner_type_comparison:difference_high:all repositories", ".1%").trim("%")). If the sampling were repeated many times, about 95% of such intervals would contain the true difference. Without the empty-like repositories the results are practically the same.
 
 *Meaning.* Organizations are somewhat more popular, and the ratio grows with the number of stars. This does not show that ownership causes stars: successful personal projects may move to an organization.
 
@@ -280,21 +280,21 @@ A weak correlation over all repositories can hide a large difference at the top.
 
 *Question.* Do repositories form groups with similar characteristics?
 
-We used the five numeric predictors, transformed and standardised, with Euclidean distances. They describe the age, activity, size and documentation of a project. Categories were only used to describe the finished clusters, because K-means needs means, and a mean language has no meaning. Clusters were built on the #num("facts:days_train") training days. We *did not compare them with popularity*, because the course handout requires the approval of the instructor for this.
+I used the five numeric predictors, transformed and standardised, with Euclidean distances. They describe the age, activity, size and documentation of a project. Categories were only used to describe the finished clusters, because K-means needs means, and a mean language has no meaning. Clusters were built on the #num("facts:days_train") training days. I *did not compare them with popularity*, because the course handout requires the approval of the instructor for this.
 
 == Number of clusters
 
 #picture("cluster_k_curves", [K-means for k = 2 to 10. Left: elbow curve. Centre: mean silhouette. Right: agreement with the main result (adjusted Rand index @hubert1985, 1 = identical) when days are resampled or other random starts are used. Dots are medians, and light lines reach down to the 5% quantile.]) <fig-k>
 
-Our rule was the highest mean silhouette, or the smallest k within 0.01 of it. It selects *k = #num("clustering_summary.json:k")* with a value of #val("clustering_k:4:silhouette", ".3f") (@fig-k). This was close: k = 3 has #val("clustering_k:3:silhouette", ".3f"), just outside the tolerance. The elbow curve bends at about the same place but not sharply, so it would not settle the question alone. The choice is also the most stable one: when whole days are resampled 100 times, the median agreement is #val("clustering_k:4:bootstrap_ari_median", ".2f"). Single random starts can fail, however (worst case #val("clustering_k:4:seed_ari_min", ".2f")), so the main result keeps the best of ten starts.
+My rule was the highest mean silhouette, or the smallest k within 0.01 of it. It selects *k = #num("clustering_summary.json:k")* with a value of #val("clustering_k:4:silhouette", ".3f") (@fig-k). This was close: k = 3 has #val("clustering_k:3:silhouette", ".3f"), just outside the tolerance. The elbow curve bends at about the same place but not sharply, so it would not settle the question alone. The choice is also the most stable one: when whole days are resampled 100 times, the median agreement is #val("clustering_k:4:bootstrap_ari_median", ".2f"). Single random starts can fail, however (worst case #val("clustering_k:4:seed_ari_min", ".2f")), so the main result keeps the best of ten starts.
 
-*The structure is weak.* By a common rule of thumb, a mean silhouette of 0.25 or less means no substantial structure, and values up to 0.50 a weak one that could be artificial @kaufman1990. Our value is at the lower end.
+*The structure is weak.* By a common rule of thumb, a mean silhouette of 0.25 or less means no substantial structure, and values up to 0.50 a weak one that could be artificial @kaufman1990. My value is at the lower end.
 
 == Second method and projection
 
 #picture("cluster_dendrogram", [Ward clustering of a random subsample of 5,000 training rows, last 30 branches. Ward always joins the two clusters whose union increases the variance within clusters the least.]) <fig-tree>
 
-Ward clustering (@fig-tree) needs the distances between all pairs of rows, so it runs on 5,000 random rows. Cut into #num("clustering_summary.json:k") clusters, it agrees only partly with K-means (adjusted Rand index #val("clustering_k:4:ward_ari", ".2f")), and its own silhouette is highest for k = #num("facts:ward_best_k"). It does not confirm our choice of k independently.
+Ward clustering (@fig-tree) needs the distances between all pairs of rows, so it runs on 5,000 random rows. Cut into #num("clustering_summary.json:k") clusters, it agrees only partly with K-means (adjusted Rand index #val("clustering_k:4:ward_ari", ".2f")), and its own silhouette is highest for k = #num("facts:ward_best_k"). It does not confirm my choice of k independently.
 
 #picture("cluster_pca", [Training rows on the first two principal components of the standardised features. Each panel highlights one cluster.]) <fig-pca>
 
@@ -313,7 +313,7 @@ In the projection of @fig-pca there are *no gaps* between clusters 1, 2 and 3. K
 
 @tab-clusters gives each cluster a plain description. Clusters 1 and 4 differ in documentation, and clusters 2 and 3 in age and activity. Licenses and homepages were not used for clustering but fit the picture: they are most common where topics and descriptions are filled in.
 
-*Are the clusters only "zero or not zero"?* #val("facts:no_topics_train_percent", ".0f")% of the training rows have no topics and #val("facts:no_description_train_percent", ".0f")% have no description. A rule that knows only these two facts places #val("clustering_summary.json:share_placed_by_zero_rule", ".0%") of the repositories in their cluster, below the limit of 90% that we had fixed in advance. So the clusters are more than this division, but *cluster 4 is essentially just that*: it holds #val("facts:no_description_in_cluster_4_percent", ".0f")% of the repositories without a description. Cluster 1 holds #val("facts:topics_in_cluster_1_percent", ".0f")% of those with topics.
+*Are the clusters only "zero or not zero"?* #val("facts:no_topics_train_percent", ".0f")% of the training rows have no topics and #val("facts:no_description_train_percent", ".0f")% have no description. A rule that knows only these two facts places #val("clustering_summary.json:share_placed_by_zero_rule", ".0%") of the repositories in their cluster, below the limit of 90% that I had fixed in advance. So the clusters are more than this division, but *cluster 4 is essentially just that*: it holds #val("facts:no_description_in_cluster_4_percent", ".0f")% of the repositories without a description. Cluster 1 holds #val("facts:topics_in_cluster_1_percent", ".0f")% of those with topics.
 
 *Sensitivity.* The result depends on the choice of features. Adding the three two-level fields changes it clearly (agreement #val("clustering_sensitivity:two-level columns added:ari_with_main_result", ".2f")), and so does leaving out topics (#val("clustering_sensitivity:without n_topics:ari_with_main_result", ".2f")). Another scaling (#val("clustering_sensitivity:scaled by median and IQR:ari_with_main_result", ".2f")) and leaving out the empty-like rows (#val("clustering_sensitivity:without empty-like rows:ari_with_main_result", ".2f")) hardly matter. The four clusters are a useful summary of the sample and no proof of natural types of repositories.
 
@@ -321,9 +321,9 @@ In the projection of @fig-pca there are *no gaps* between clusters 1, 2 and 3. K
 
 == Setup
 
-*Metrics.* Always answering "low" is right in #pct("facts:low_percent") of the cases and useless, so accuracy cannot be the main metric. Models were chosen by *macro F1*, the plain mean of the F1 scores of the three bands. For the high band we add the precision-recall curve and the average precision, which are more informative than ROC curves when one class is rare @saito2015.
+*Metrics.* Always answering "low" is right in #pct("facts:low_percent") of the cases and useless, so accuracy cannot be the main metric. Models were chosen by *macro F1*, the plain mean of the F1 scores of the three bands. For the high band I add the precision-recall curve and the average precision, which are more informative than ROC curves when one class is rare @saito2015.
 
-*Models.* Two baselines (always "low", and random guesses with the class shares), logistic regression, random forest @breiman2001 and histogram gradient boosting. For each model we searched a grid of settings, #num("facts:settings_tried") combinations in total (Appendix E). Class weights were part of the search. For all three models, balanced weights won.
+*Models.* Two baselines (always "low", and random guesses with the class shares), logistic regression, random forest @breiman2001 and histogram gradient boosting. For each model I searched a grid of settings, #num("facts:settings_tried") combinations in total (Appendix E). Class weights were part of the search. For all three models, balanced weights won.
 
 *Validation.* Five folds that keep whole days together. The search used folds that also balance the bands. The final comparison is repeated three times with random folds, which gives #num("facts:folds") held-out folds per model. These folds are *not balanced*: the share of high repositories lies between #pct("facts:fold_high_percent_min") and #pct("facts:fold_high_percent_max"). A single division with balanced bands gives nearly the same scores (Appendix E).
 
@@ -343,13 +343,13 @@ In the projection of @fig-pca there are *no gaps* between clusters 1, 2 and 3. K
 @tab-cv leads to four observations:
 
 - *All models beat both baselines in macro F1,* but the level is modest.
-- *The random forest and the gradient boosting are practically equal.* The forest is ahead by #val("facts:forest_ahead_mean", ".3f") on average and in #num("facts:forest_ahead_folds") of #num("facts:folds") folds, but this difference is smaller than its own spread (#val("facts:forest_ahead_sd", ".3f")). It was chosen because our rule was the highest mean.
+- *The random forest and the gradient boosting are practically equal.* The forest is ahead by #val("facts:forest_ahead_mean", ".3f") on average and in #num("facts:forest_ahead_folds") of #num("facts:folds") folds, but this difference is smaller than its own spread (#val("facts:forest_ahead_sd", ".3f")). It was chosen because my rule was the highest mean.
 - *The logistic regression is weaker in macro F1 but equal in average precision* (#val("cv_summary:logistic_regression:ap_high_mean", ".3f") for both). It ranks highly popular repositories as well as the forest and only uses a more generous cut-off: it finds #val("cv_summary:logistic_regression:recall_high_mean", ".0%") of them, with about #num("facts:linear_wrong_per_correct") wrong suggestions for every correct one. It is also the fastest model and the easiest to read.
 - *Better macro F1 costs accuracy.* Balanced weights give up correct "low" answers to find medium and high repositories.
 
 #picture("cv_macro_f1", [Macro F1 of every held-out fold (dots) and means (lines). Left: whole days kept together, or single repositories assigned at random. Right: with and without `days_since_push`.]) <fig-cv>
 
-@fig-cv answers two questions. *Does the validation scheme matter?* Hardly. Plain stratified folds give the same mean for the random forest (#val("cv_summary:random_forest/plain:macro_f1_mean", ".3f")). We expected them to look better, because they mix repositories of the same day. *Does the last push matter?* Yes. Without it, the random forest falls to #val("cv_summary:random_forest/without_push:macro_f1_mean", ".3f") in macro F1 and to #val("cv_summary:random_forest/without_push:ap_high_mean", ".3f") in average precision. It stays above the baselines, but part of the result rests on a field that may be a consequence of popularity.
+@fig-cv answers two questions. *Does the validation scheme matter?* Hardly. Plain stratified folds give the same mean for the random forest (#val("cv_summary:random_forest/plain:macro_f1_mean", ".3f")). I expected them to look better, because they mix repositories of the same day. *Does the last push matter?* Yes. Without it, the random forest falls to #val("cv_summary:random_forest/without_push:macro_f1_mean", ".3f") in macro F1 and to #val("cv_summary:random_forest/without_push:ap_high_mean", ".3f") in average precision. It stays above the baselines, but part of the result rests on a field that may be a consequence of popularity.
 
 By creation year, the macro F1 lies between #val("cv_by_year:2025:macro_f1", ".2f") (2025) and #val("cv_by_year:2019:macro_f1", ".2f") (2019). Without the empty-like rows it is unchanged (#val("cv_without_empty_like:without empty-like:macro_f1", ".2f"), Appendix E).
 
@@ -371,7 +371,7 @@ The model and its settings were committed first. Then the random forest was fitt
   [Final test on #num("facts:rows_test") repositories from #num("facts:days_test") unseen days. The intervals come from a bootstrap over the test days (10,000 resamples, seed 42).],
 ) <tab-test>
 
-*The test agrees with the cross-validation* (@tab-test). The macro F1 is #val("test_scores:macro_f1:value", ".3f"), close to the #val("cv_summary:random_forest:macro_f1_mean", ".3f") from before. The scores of the high band are a little lower, as we had expected in writing before the test: #num("facts:days_2025_test") of the #num("facts:days_test") test days are from 2025, the weakest year in cross-validation, and none is from 2019, the strongest. If we average the results by year (Appendix E) with the years of the test days, macro F1 falls from #val("facts:year_mix_macro_f1_train", ".3f") to #val("facts:year_mix_macro_f1_test", ".3f"). The mix of years alone could therefore explain the difference. The average precision of #val("test_scores:ap_high:value", ".3f") is about #val("facts:test_ap_over_share", ".1f") times the share of high repositories (#pct("facts:high_test_percent")). This is clearly better than guessing, but far from reliable. *Accuracy and weighted F1 are lower than for always "low"*, because the model gives up correct "low" answers to find medium and high repositories. The intervals are *rough* and may be too narrow, because they rest on only #num("facts:days_test") days @cameron2008.
+*The test agrees with the cross-validation* (@tab-test). The macro F1 is #val("test_scores:macro_f1:value", ".3f"), close to the #val("cv_summary:random_forest:macro_f1_mean", ".3f") from before. The scores of the high band are a little lower, as I had expected in writing before the test: #num("facts:days_2025_test") of the #num("facts:days_test") test days are from 2025, the weakest year in cross-validation, and none is from 2019, the strongest. If the results are averaged by year (Appendix E) with the years of the test days, macro F1 falls from #val("facts:year_mix_macro_f1_train", ".3f") to #val("facts:year_mix_macro_f1_test", ".3f"). The mix of years alone could therefore explain the difference. The average precision of #val("test_scores:ap_high:value", ".3f") is about #val("facts:test_ap_over_share", ".1f") times the share of high repositories (#pct("facts:high_test_percent")). This is clearly better than guessing, but far from reliable. *Accuracy and weighted F1 are lower than for always "low"*, because the model gives up correct "low" answers to find medium and high repositories. The intervals are *rough* and may be too narrow, because they rest on only #num("facts:days_test") days @cameron2008.
 
 #figure(
   grid(
@@ -388,7 +388,7 @@ Imagine a tool that suggests widely used projects. A *false positive* is a littl
 - *False negatives.* The model misses #num("test_high_band_errors:false negative (high, missed):repositories") of #num("facts:high_test") highly popular test repositories, and about half of the high band is taken for medium (@fig-test). The missed ones are quiet: their median last push was #val("test_high_band_errors:false negative (high, missed):median_days_since_push", ".0f") days ago, compared with #num("test_high_band_errors:true positive (high, found):median_days_since_push") day for those that are found.
 - *False positives.* #num("test_high_band_errors:false positive (not high, flagged):repositories") repositories are wrongly called high, #val("facts:test_wrong_per_correct", ".1f") for every correct one. They look like popular projects (large, with topics, pushed #num("test_high_band_errors:false positive (not high, flagged):median_days_since_push") days ago), but their median is about #val("test_high_band_errors:false positive (not high, flagged):median_stars", ".0f") stars.
 
-*A well-maintained project is not always a known one.* Information about attention, for example who recommends a project, is not in our data and could be what the model lacks.
+*A well-maintained project is not always a known one.* Information about attention, for example who recommends a project, is not in my data and could be what the model lacks.
 
 = Extension: anomaly detection
 
@@ -396,12 +396,12 @@ Imagine a tool that suggests widely used projects. A *false positive* is a littl
 
 *Question.* Which repositories have a combination of stars, forks and open issues that is unusual for their age?
 
-*What "unusual" means.* Each repository is a point with four standardised coordinates: stars, forks and open issues (each as $log(1 + x)$) and age. It is unusual if few other repositories lie near this point. This is a statement about position. It does not mean wrong or manipulated, and *we do not claim that any repository has fake stars*.
+*What "unusual" means.* Each repository is a point with four standardised coordinates: stars, forks and open issues (each as $log(1 + x)$) and age. It is unusual if few other repositories lie near this point. This is a statement about position. It does not mean wrong or manipulated, and *I do not claim that any repository has fake stars*.
 
 == Methods and parameters
 
-- *Isolation Forest* @liu2008 separates points by random cuts. Points that are isolated after few cuts get a high score. We used 500 trees with 256 rows each.
-- *Local Outlier Factor (LOF)* @breunig2000 compares the density around a point with the density around its nearest neighbours. We used 100 neighbours. Up to #num("anomaly_summary.json:largest_group_of_identical_rows") repositories have identical values, so the number should be clearly larger than that.
+- *Isolation Forest* @liu2008 separates points by random cuts. Points that are isolated after few cuts get a high score. I used 500 trees with 256 rows each.
+- *Local Outlier Factor (LOF)* @breunig2000 compares the density around a point with the density around its nearest neighbours. I used 100 neighbours. Up to #num("anomaly_summary.json:largest_group_of_identical_rows") repositories have identical values, so the number should be clearly larger than that.
 
 Each method flags the 1% with the highest scores (#num("anomaly_summary.json:flagged.lof") repositories). The 1% is a convention and no estimate of how many anomalies exist. All #num("facts:days") days are used, because nothing is predicted.
 
@@ -422,11 +422,11 @@ Each method flags the 1% with the highest scores (#num("anomaly_summary.json:fla
 - *Isolation Forest finds the largest projects.* #val("anomaly_groups:extreme_in_one_value_percent:all isolation_forest", ".0f")% of its flags are extreme in a single value, and #val("facts:forest_flags_among_most_starred_percent", ".0f")% are among the 1% with the most stars.
 - *LOF finds unusual combinations.* #val("anomaly_patterns:more forks than stars:lof", ".0f")% of its flags have more forks than stars, compared with #val("anomaly_patterns:more forks than stars:all_repositories", ".0f")% of all repositories. Others have no forks, or more open issues than stars. Still, #val("anomaly_groups:extreme_in_one_value_percent:all lof", ".0f")% are extreme in a single value.
 
-The reasons are unknown. People may fork a project without starring it, for example when a course asks them to, but we could not verify this. Appendix F shows examples. Of the #num("facts:empty_like") empty-like repositories, Isolation Forest flags #num("anomaly_summary.json:empty_like_flagged.isolation_forest") and LOF #num("anomaly_summary.json:empty_like_flagged.lof"), so they are not unusual in these four fields.
+The reasons are unknown. People may fork a project without starring it, for example when a course asks them to, but I could not verify this. Appendix F shows examples. Of the #num("facts:empty_like") empty-like repositories, Isolation Forest flags #num("anomaly_summary.json:empty_like_flagged.isolation_forest") and LOF #num("anomaly_summary.json:empty_like_flagged.lof"), so they are not unusual in these four fields.
 
 == Evaluation and sensitivity
 
-There are no labels, so precision and recall cannot be computed. Instead we broke the relationship on purpose: 1% of the rows received the stars of another random repository, both methods were fitted again, and we counted how many of the changed rows were flagged (20 repetitions).
+There are no labels, so precision and recall cannot be computed. Instead I broke the relationship on purpose: 1% of the rows received the stars of another random repository, both methods were fitted again, and I counted how many of the changed rows were flagged (20 repetitions).
 
 #picture("anomaly_check", [Share of rows with exchanged stars that is flagged, by size and direction of the change. The dashed line is chance.]) <fig-check>
 
@@ -434,7 +434,7 @@ LOF finds #pct("anomaly_check:lof:flagged_percent") of the changed rows and Isol
 
 *Sensitivity.* Other seeds hardly change Isolation Forest (Jaccard index #val("facts:forest_seed_jaccard_min", ".2f") to #val("facts:forest_seed_jaccard_max", ".2f")). LOF depends more on its setting: with 50 or 200 neighbours, the index is #val("facts:lof_jaccard_50_neighbours", ".2f") and #val("facts:lof_jaccard_200_neighbours", ".2f"). The thresholds 0.5% and 2% lead to the same conclusion (Appendix F).
 
-*Limits.* The check covers one kind of anomaly that we made ourselves and does not prove that the real flags are correct. The oldest and youngest repositories are flagged more often, which may partly be an effect of the methods: these points have neighbours on one side only. Many small repositories have identical values, and LOF easily gives high scores to points next to such a crowd. Some of its flags without forks, with a median of only #num("anomaly_summary.json:without_forks.median_stars_of_lof_flags") stars, may come from this.
+*Limits.* The check covers one kind of anomaly that I made myself and does not prove that the real flags are correct. The oldest and youngest repositories are flagged more often, which may partly be an effect of the methods: these points have neighbours on one side only. Many small repositories have identical values, and LOF easily gives high scores to points next to such a crowd. Some of its flags without forks, with a median of only #num("anomaly_summary.json:without_forks.median_stars_of_lof_flags") stars, may come from this.
 
 = Discussion and conclusion
 
@@ -449,7 +449,7 @@ The parts of the study fit together. The exploratory analysis found weak relatio
 - *Associations, not causes.* Popularity may bring pushes, topics, a homepage or a license, and not the other way round. Without `days_since_push` the results are weaker.
 - *Few days.* The sample has #num("facts:days") days and therefore #num("facts:days") different ages. The test has #num("facts:days_test") days, none of them from 2019.
 - *The model choice is not settled.* The random forest and the gradient boosting are practically equal, both stopped at the edge of small grids, and the logistic regression is as good in average precision. Another reasonable rule could have chosen another model.
-- *Slightly optimistic cross-validation.* Settings were searched and compared on the same training days. The test result is a little lower, but the mix of years could also explain this, and we cannot separate the two.
+- *Slightly optimistic cross-validation.* Settings were searched and compared on the same training days. The test result is a little lower, but the mix of years could also explain this, and I cannot separate the two.
 - *Seeds without effect.* The method for the train/test split ignores its seed for these data. The split follows a rule that was fixed in advance, but it was not a random draw.
 - *Noisy target.* Stars measure attention and not quality or use.
 
@@ -667,7 +667,7 @@ Next steps could be: (1) collect the same repositories again after some months, 
 
 = Additional anomaly results
 
-In @fig-scores few repositories are high in both scores, so the methods complement each other. @tab-agreement shows that this holds at all three thresholds. @tab-check adds the area under the ROC curve to @fig-check: Isolation Forest does rank strongly changed rows high, but seldom in its top 1%. @tab-examples shows single cases. The highest LOF scores belong to repositories with about #num("facts:lof_examples_min_stars") to #num("facts:lof_examples_max_stars") stars and almost no forks. We do not know the reason.
+In @fig-scores few repositories are high in both scores, so the methods complement each other. @tab-agreement shows that this holds at all three thresholds. @tab-check adds the area under the ROC curve to @fig-check: Isolation Forest does rank strongly changed rows high, but seldom in its top 1%. @tab-examples shows single cases. The highest LOF scores belong to repositories with about #num("facts:lof_examples_min_stars") to #num("facts:lof_examples_max_stars") stars and almost no forks. I do not know the reason.
 
 #picture("anomaly_scores", [Scores of both methods. The dashed lines are the limits of the top 1%.], width: 70%) <fig-scores>
 
@@ -694,6 +694,6 @@ In @fig-scores few repositories are high in both scores, so the methods compleme
   (1.35fr, 1.05fr, 0.7fr, 0.7fr, 0.7fr, 0.75fr, 0.9fr, 1.15fr, 1.2fr),
   (left, left) + (right,) * 5 + (left, left),
   ("Method", "Chosen as", "Stars", "Forks", "Issues", "Age (years)", "Last push (days)", "Owner", "Language"),
-  [Examples chosen by rule: the three highest scores of each method, and the three highest among repositories that are not extreme in a single value. For LOF both rules select the same three. Values are rounded to two digits. The rows could still be found in the raw table, so they are not anonymous. We did not look up any repository.],
+  [Examples chosen by rule: the three highest scores of each method, and the three highest among repositories that are not extreme in a single value. For LOF both rules select the same three. Values are rounded to two digits. The rows could still be found in the raw table, so they are not anonymous. I did not look up any repository.],
   size: 8.5pt,
 ) <tab-examples>

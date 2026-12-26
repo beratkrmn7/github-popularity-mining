@@ -141,8 +141,8 @@ All other columns are complete.
 
 {markdown.table(("Empty cells in the record", "Records", "Share"), by_record)}
 
-**We read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
-itself, and we read `null` as "nothing was detected", so the cell says something about the
+**I read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
+itself, and I read `null` as "nothing was detected", so the cell says something about the
 repository. Filling it with the most frequent value
 would invent a license or a language, and deleting the rows would remove a large part of the
 population. Both therefore get a category of their own, and no imputer is needed.
@@ -172,8 +172,8 @@ def _unusual_values(raw: pd.DataFrame, table: pd.DataFrame) -> str:
 - **Push before creation:** {len(marked)} rows have `pushed_at` before `created_at`, by at most
   {gap.days} days. In {n_other_date} of them the calendar dates differ too, so `days_since_push` is
   larger than `age_days`. The rows are kept and marked with `pushed_before_created`. **The cause is
-  unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
-  up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
+  unknown:** the GitHub documentation I read does not explain it, and repositories are not looked
+  up by their ID. Neither date is corrected, because I cannot tell which one is unusual.
 - **Long descriptions:** {n_long} rows have a description of more than
   {LONG_DESCRIPTION} characters, and the longest has {lengths.max():,}. The {LONG_DESCRIPTION} is
   only a round descriptive threshold and not a documented limit. How these descriptions were

@@ -54,8 +54,8 @@ All other columns are complete.
 | 1 | 14,343 | 38.0% |
 | 2 | 2,673 | 7.1% |
 
-**We read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
-itself, and we read `null` as "nothing was detected", so the cell says something about the
+**I read empty cells as observations, not as gaps.** GitHub detects licenses and languages by
+itself, and I read `null` as "nothing was detected", so the cell says something about the
 repository. Filling it with the most frequent value
 would invent a license or a language, and deleting the rows would remove a large part of the
 population. Both therefore get a category of their own, and no imputer is needed.
@@ -75,8 +75,8 @@ population. Both therefore get a category of their own, and no imputer is needed
 - **Push before creation:** 133 rows have `pushed_at` before `created_at`, by at most
   411 days. In 100 of them the calendar dates differ too, so `days_since_push` is
   larger than `age_days`. The rows are kept and marked with `pushed_before_created`. **The cause is
-  unknown:** the GitHub documentation we read does not explain it, and repositories are not looked
-  up by their ID. Neither date is corrected, because we cannot tell which one is unusual.
+  unknown:** the GitHub documentation I read does not explain it, and repositories are not looked
+  up by their ID. Neither date is corrected, because I cannot tell which one is unusual.
 - **Long descriptions:** 75 rows have a description of more than
   350 characters, and the longest has 131,615. The 350 is
   only a round descriptive threshold and not a documented limit. How these descriptions were

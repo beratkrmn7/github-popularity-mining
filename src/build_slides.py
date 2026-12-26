@@ -67,12 +67,12 @@ def build() -> Deck:
 def opening(deck: Deck) -> None:
     deck.add_slide(
         OPENING,
-        "Can we recognise a popular GitHub project without its stars?",
-        """Hello. Our project is about popularity on GitHub. People can give a repository a star,
-        and stars are a common sign of popularity. We asked a simple question. Can we recognise a
-        popular project if we do not see its stars? We used only things like age, size, language
+        "Can a popular GitHub project be recognised without its stars?",
+        """Hello. My project is about popularity on GitHub. People can give a repository a star,
+        and stars are a common sign of popularity. I asked a simple question. Can a popular
+        project be recognised without seeing its stars? I used only things like age, size, language
         and the time of the last update. The short answer is: a little, but not reliably. In the
-        next minutes we show how we found this out, and where the limits are.""",
+        next minutes I show how I found this out, and where the limits are.""",
     )
     deck.text((0.6, 3.5, 11, 0.5), "Data mining course project", 22, color=LIGHT_BLUE)
     facts = {
@@ -94,13 +94,13 @@ def bands(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "The three popularity bands are very unequal",
-        """Each row in our data is one public repository. We divided the repositories into three
-        bands by their stars: low, medium and high. We fixed the limits before we collected any
+        """Each row in my data is one public repository. I divided the repositories into three
+        bands by their stars: low, medium and high. I fixed the limits before I collected any
         data. The bands are very unequal. About [[facts:low_percent|.0f]] percent are low, and less
         than 2 percent are high. This is important. A program that always says "low" is right most
-        of the time, but it is useless, because it never finds a popular project. So we do not
-        judge our models by accuracy alone. Our main score is macro F1, which gives every band the
-        same weight. Please also note that we describe the situation today. We do not predict
+        of the time, but it is useless, because it never finds a popular project. So I do not
+        judge my models by accuracy alone. My main score is macro F1, which gives every band the
+        same weight. Please also note that I describe the situation today. I do not predict
         future stars.""",
     )
     deck.bars(
@@ -126,7 +126,7 @@ def bands(deck: Deck) -> None:
         (8.2, 4.1, 4.5, 2.5),
         "Why accuracy is not enough",
         "Always answering \u201clow\u201d is right in [[facts:low_percent|.0f]]% of the cases and "
-        "finds no popular project. Our main score is macro F1: every band counts the same.",
+        "finds no popular project. My main score is macro F1: every band counts the same.",
         18,
     )
 
@@ -134,10 +134,10 @@ def bands(deck: Deck) -> None:
 def data(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
-        "We sampled whole random days through the API",
-        """We used the official GitHub API and no web scraping. A search shows at most 1,000
-        results, so we could not ask for everything. Instead we drew [[facts:days|.0f]] random days
-        between 2019 and 2025. We took every repository with ten or more stars that was created on
+        "I sampled whole random days through the API",
+        """I used the official GitHub API and no web scraping. A search shows at most 1,000
+        results, so I could not ask for everything. Instead I drew [[facts:days|.0f]] random days
+        between 2019 and 2025. I took every repository with ten or more stars that was created on
         these days. Each square here is one day. Names, links and descriptions were removed before
         anything was saved. Repositories from the same day have the same age, so they are not
         independent. That is why a whole day goes either to training, in blue, or to testing, in
@@ -179,7 +179,7 @@ def exploration(deck: Deck) -> None:
         [[facts:pushed_recently_high_percent|.0f]] percent of the high band were updated in the last
         90 days, but also [[facts:pushed_recently_low_percent|.0f]] percent of the low band. The low
         band is about [[facts:low_per_high|.0f]] times larger, so most active projects are not
-        popular. No characteristic has a strong correlation with stars. And we must be careful with
+        popular. No characteristic has a strong correlation with stars. And I must be careful with
         the direction: maybe popularity brings updates, and not the other way round.""",
     )
     medians = "medians_by_band_training_days:{}:days_since_push"
@@ -211,13 +211,13 @@ def owners(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "Organizations reach the high band more often",
-        """Here we tested one hypothesis. Do repositories of organizations and of users differ in
-        popularity? We used the Mann-Whitney test, because star counts are very skewed. The result
-        is significant, but the effect is small. In the high band we find
+        """Here I tested one hypothesis. Do repositories of organizations and of users differ in
+        popularity? I used the Mann-Whitney test, because star counts are very skewed. The result
+        is significant, but the effect is small. In the high band I find
         [[facts:owner_high_organization_percent|.1f]] percent of the repositories of organizations
         and [[facts:owner_high_user_percent|.1f]] percent of those of users. The difference is
         [[facts:owner_difference_points|.1f]] percentage points, with an interval from
-        [[facts:owner_difference_points_low|.1f]] to [[facts:owner_difference_points_high|.1f]]. We
+        [[facts:owner_difference_points_low|.1f]] to [[facts:owner_difference_points_high|.1f]]. I
         computed the interval by resampling whole days, because repositories from one day belong
         together. This is not a cause. A successful personal project may simply move to an
         organization.""",
@@ -264,13 +264,13 @@ def clusters(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "Four clusters, but no clear borders between them",
-        """Next we looked for groups, without using popularity. We used K-means on the five numeric
-        characteristics and compared it with Ward clustering. The curve shows the silhouette, which
-        tells us how well the groups are separated. It is highest for four groups, but the value is
+        """Next I looked for groups, without using popularity. I used K-means on the five numeric
+        characteristics and compared it with Ward clustering. The curve is the silhouette, which
+        shows how well the groups are separated. It is highest for four groups, but the value is
         only [[clustering_k:4:silhouette|.2f]]. That is low, so the groups have no clear borders.
         The table describes them. Cluster one has topics. Cluster three is old and inactive.
         Cluster four has no description. So two of the clusters mostly say whether a field is
-        filled in or not. We did not compare the clusters with popularity, because this needs the
+        filled in or not. I did not compare the clusters with popularity, because this needs the
         approval of the instructor.""",
     )
     deck.line(
@@ -308,13 +308,13 @@ def models(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "The forest leads in macro F1, but not in ranking",
-        """Now the classification. We compared three models with two simple baselines. In the
+        """Now the classification. I compared three models with two simple baselines. In the
         cross-validation, whole days stay together, and every model is checked on
-        [[facts:folds|.0f]] folds. On the left is macro F1, our main score. The random forest is
+        [[facts:folds|.0f]] folds. On the left is macro F1, my main score. The random forest is
         best, but gradient boosting is almost the same. On the right is the average precision for
         the high band. It shows how well a model ranks the popular projects. Here the simple
-        logistic regression is as good as the random forest. So we cannot say that one model is
-        clearly the best. We also searched only small grids. The best value for the forest setting
+        logistic regression is as good as the random forest. So I cannot say that one model is
+        clearly the best. I also searched only small grids. The best value for the forest setting
         max features was at the edge of its grid, and the same is true for gradient boosting. A
         wider search might give better results.""",
     )
@@ -352,7 +352,7 @@ def final_test(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "On unseen days the signal holds, but it is weak",
-        f"""We saved the model first. Then we used the [[facts:days_test|.0f]] test days once
+        f"""I saved the model first. Then I used the [[facts:days_test|.0f]] test days once
         to evaluate it. The macro F1 is [[test_scores:macro_f1:value|.2f]]. Always saying "low"
         gives [[facts:always_low_macro_f1|.2f]]. So the signal is real, also on new days. But look
         at the last row of the table. Of [[facts:high_test|.0f]] highly popular projects, the model
@@ -360,7 +360,7 @@ def final_test(deck: Deck) -> None:
         [[{WRONG}:repositories|.0f]] other projects popular by mistake. These look like popular
         projects. They are large and recently updated, but half of them have about
         [[{WRONG}:median_stars|.0f]] stars or fewer. The most important characteristic is the time
-        since the last push. The interval is rough, because we have only a few test days.""",
+        since the last push. The interval is rough, because I have only a few test days.""",
     )
     deck.text(
         (0.6, 1.5, 5.6, 0.45), "Macro F1 on [[facts:days_test|.0f]] test days", 18, color=GRAY
@@ -420,16 +420,16 @@ def anomalies(deck: Deck) -> None:
     deck.add_slide(
         CONTENT,
         "Two methods flag two kinds of unusual projects",
-        """As an extension we searched for unusual projects. Unusual means that few other
-        repositories have a similar combination of stars, forks, open issues and age. We used two
+        """As an extension I searched for unusual projects. Unusual means that few other
+        repositories have a similar combination of stars, forks, open issues and age. I used two
         methods. Isolation Forest, in blue, mostly marks the biggest projects. LOF, in orange, marks
         strange combinations, for example more forks than stars. They agree on only
         [[anomaly_summary.json:flagged_by_both|.0f]] of [[anomaly_summary.json:flagged.lof|.0f]]
-        projects. We have no correct answers for this task, so we made a check. We gave random
+        projects. I have no correct answers for this task, so I made a check. I gave random
         projects the stars of another project. Overall, both methods miss most of these changes.
         LOF finds only [[anomaly_check:lof:flagged_percent|.0f]] percent. If the stars grew more
         than ten times, LOF finds [[facts:large_increase_found_lof|.0f]] percent, and Isolation
-        Forest almost none. Please remember: unusual does not mean fake. We accuse nobody, and we
+        Forest almost none. Please remember: unusual does not mean fake. I accuse nobody, and I
         do not know the reasons.""",
     )
     deck.picture(
@@ -467,17 +467,17 @@ def conclusion(deck: Deck) -> None:
     deck.add_slide(
         CLOSING,
         "The profile says something, but not much",
-        """To sum up: what a project looks like today tells us something about its popularity, but
+        """To sum up: what a project looks like today says something about its popularity, but
         not much. Active and large projects with topics are popular more often, but many unknown
-        projects look the same. There are important limits. We saw everything at one moment, so we
-        cannot speak about causes. We have only [[facts:days|.0f]] days. And several models are
-        almost equally good. We changed our plan five times. Every change is written down with its
-        reason. With more time, we would collect the same projects again after some months. We would
-        also search wider grids and add more test days. Thank you for listening. We are happy to
+        projects look the same. There are important limits. I saw everything at one moment, so I
+        cannot speak about causes. I have only [[facts:days|.0f]] days. And several models are
+        almost equally good. I changed my plan five times. Every change is written down with its
+        reason. With more time, I would collect the same projects again after some months. I would
+        also search wider grids and add more test days. Thank you for listening. I am happy to
         answer your questions.""",
     )
     columns = {
-        "What we found": [
+        "What I found": [
             "A real but limited signal: macro F1 [[test_scores:macro_f1:value|.2f]] against "
             "[[facts:always_low_macro_f1|.2f]]",
             "[[test_scores:recall_high:value|.0%]] of highly popular projects found",
@@ -507,7 +507,7 @@ def conclusion(deck: Deck) -> None:
         )
     deck.text(
         (0.6, 6.3, 12.1, 0.5),
-        "Code, data and report: github.com/beratkrmn7/github-popularity-mining",
+        "Code and data: github.com/beratkrmn7/github-popularity-mining",
         16,
         color=LIGHT_BLUE,
     )

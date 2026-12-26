@@ -10,9 +10,9 @@ All pages below were read on 2026-12-24, before collection started.
 
 ## 2. Terms that apply
 
-| Document | What it says | What we do |
+| Document | What it says | What I do |
 |---|---|---|
-| [Acceptable Use Policies][aup], section 7 | Researchers may use public, non-personal information from the service for research, only if resulting publications are open access. This also covers information collected through the API. | Only public repository metadata is used. Code, data and report are published in an open repository. |
+| [Acceptable Use Policies][aup], section 7 | Researchers may use public, non-personal information from the service for research, only if resulting publications are open access. This also covers information collected through the API. | Only public repository metadata is used. Code, data and the source text of the report are published in an open repository. |
 | Acceptable Use Policies, section 7 | Information may not be used for spamming or for selling personal information. | No contact data are collected, and nobody is contacted. |
 | Acceptable Use Policies, section 8 | Anyone collecting data must comply with the Privacy Statement. Misuse of personal information is prohibited. | Fields that name a person are discarded in memory (section 5). |
 | Acceptable Use Policies, sections 4 and 9 | Automated activity must not place undue burden on the servers, and excessive use may be limited. | Small, bounded and slow collection (section 4). |
@@ -51,22 +51,22 @@ The API response includes personal and identifying fields. They are dropped in m
 | Homepage address | Whether a homepage is set |
 | Topic names | Number of topics |
 
-The repository ID can be looked up on GitHub, so the raw table is **pseudonymous, not anonymous**. The ID is used only to remove duplicates. It is not a predictor, it is left out of the analysis dataset, and we do not use it to identify anyone.
+The repository ID can be looked up on GitHub, so the raw table is **pseudonymous, not anonymous**. The ID is used only to remove duplicates. It is not a predictor, it is left out of the analysis dataset, and I do not use it to identify anyone.
 
 The query contains `is:public`, and the collector stops if a private repository ever appears in a response.
 
 ## 6. robots.txt
 
-A robots.txt check is required for scraping, which this project does not do. We checked anyway:
+A robots.txt check is required for scraping, which this project does not do. I checked anyway:
 
 - `https://api.github.com/robots.txt` returns 404, so the API host publishes no crawl rules.
-- `https://github.com/robots.txt` asks crawlers to contact GitHub and points them to the API, which is the route we use.
+- `https://github.com/robots.txt` asks crawlers to contact GitHub and points them to the API, which is the route I use.
 
 ## 7. Remaining limitations
 
-- **Republishing the raw table.** Section 7 of the Acceptable Use Policies allows open-access research use, and section 6 forbids copying portions of the service. We found no clause that explicitly allows or forbids sharing a small derived metadata table. If GitHub or the instructor objects, the table will be replaced by its schema and a small sample.
-- **Consent.** Repository owners made this metadata public but were not asked about this study. We therefore report aggregate results. The one exception is the review of anomalies, which shows a few single rows as examples: without ID and creation day, with rounded values, and without looking the repository up (Amendment 5 of [PROPOSAL.md](PROPOSAL.md)). This does not make the rows anonymous: anyone could compare them with the raw table and find the ID there.
-- **Later changes.** A repository may be deleted or made private after collection, and our snapshot will not reflect that.
+- **Republishing the raw table.** Section 7 of the Acceptable Use Policies allows open-access research use, and section 6 forbids copying portions of the service. I found no clause that explicitly allows or forbids sharing a small derived metadata table. If GitHub or the instructor objects, the table will be replaced by its schema and a small sample.
+- **Consent.** Repository owners made this metadata public but were not asked about this study. I therefore report aggregate results. The one exception is the review of anomalies, which shows a few single rows as examples: without ID and creation day, with rounded values, and without looking the repository up (Amendment 5 of [PROPOSAL.md](PROPOSAL.md)). This does not make the rows anonymous: anyone could compare them with the raw table and find the ID there.
+- **Later changes.** A repository may be deleted or made private after collection, and my snapshot will not reflect that.
 - **No legal review.** This is a student's reading of the terms, not legal advice.
 
 [aup]: https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies
