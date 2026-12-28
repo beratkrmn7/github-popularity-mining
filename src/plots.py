@@ -167,8 +167,11 @@ def push_scatter(table: pd.DataFrame) -> Figure:
         linewidths=0,
         label=f"pushed before created ({len(unusual)})",
     )
+    last_age = table["age_days"].max()
+    left.plot([0, last_age], [0, last_age], color=SECONDARY_INK, linewidth=1, linestyle="--",
+              label="push on the day of creation")  # fmt: skip
     left.set(xlabel="age_days", ylabel="days_since_push")
-    left.legend(loc="upper left")
+    fig.legend(loc="outside upper left", ncols=2)
     right.scatter(table["days_since_push"], table["stars"], color=SERIES, alpha=0.15, **dots)
     right.set(xlabel="days_since_push", ylabel="Stars (log scale)", yscale="log")
     right.yaxis.set_major_formatter("{x:,.0f}")

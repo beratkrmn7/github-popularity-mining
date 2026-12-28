@@ -11,13 +11,15 @@ from pathlib import Path
 import pytest
 
 from src import collection_log, config
-from src.collect import RunPaths
+from src.collect import RunPaths, release_table
 from src.records import FIELD_NAMES
 from src.sampling import draw_days
 
 pytestmark = pytest.mark.integration
 
 PATHS = RunPaths(config.RAW_DIR)
+# The table with the GitHub IDs stays on my computer, so other copies of the project skip its test
+ORIGINAL = config.PROJECT_ROOT / "data" / "private" / "repositories_raw.csv"
 REFERENCE = json.loads(
     (Path(__file__).parent / "reference_values.json").read_text(encoding="utf-8")
 )
@@ -116,3 +118,16 @@ def test_no_repository_appears_twice(rows):
 
 def test_first_fourteen_days_are_unchanged_since_the_original_run(metadata):
     collection_log.check_first_days(PATHS.raw_table.read_bytes(), metadata["days"])
+
+
+def test_repository_ids_are_local_keys(rows):
+    assert [row["repo_id"] for row in rows] == [str(key) for key in range(1, len(rows) + 1)]
+
+
+@pytest.mark.skipif(not ORIGINAL.exists(), reason="the original raw table is not in Git")
+def test_stored_table_is_the_original_with_local_keys(metadata):
+    original = ORIGINAL.read_bytes()
+
+    assert hashlib.sha256(original).hexdigest() == metadata["raw_table"]["source_sha256"]
+    assert release_table(original) == PATHS.raw_table.read_bytes()
+    collection_log.check_first_days(original, metadata["days"])

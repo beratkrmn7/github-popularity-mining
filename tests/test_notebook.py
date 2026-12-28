@@ -71,9 +71,13 @@ def test_stored_outlier_counts_match_the_data(table):
     )
 
 
-@pytest.mark.parametrize("name", ["all repositories", "without empty-like"])
+@pytest.mark.parametrize("name", ["all repositories", "without empty-like", "training days only"])
 def test_stored_comparison_and_intervals_match_the_data(table, name):
     stored = pd.read_csv(config.TABLES_DIR / "owner_type_comparison.csv", index_col=0)[name]
-    rows = table if name == "all repositories" else table[~table["is_empty_like"]]
+    rows = {
+        "all repositories": table,
+        "without empty-like": table[~table["is_empty_like"]],
+        "training days only": table[table["split"] == "train"],
+    }[name]
 
     assert stored.astype(float).to_dict() == pytest.approx(compare_owner_types(rows).to_dict())

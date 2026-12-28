@@ -176,12 +176,27 @@ def test_rows_below_the_star_floor_stay_in_the_raw_table_but_not_in_the_sample(t
     assert (metadata["days"][0]["repositories"], metadata["days"][0]["rows"]) == (4, 5)
 
 
+def test_release_replaces_only_the_ids_and_keeps_repeats():
+    table = b"repo_id,created_at,stars\n900,x,12\n35,y,13\n900,x,12\n"
+
+    released = collect.release_table(table)
+
+    assert released == b"repo_id,created_at,stars\n1,x,12\n2,y,13\n1,x,12\n"
+    assert collect.release_table(released) == released
+
+
+@pytest.mark.parametrize("table", [b"id,stars\n1,2\n", b"repo_id,stars\nabc,2\n", b"repo_id\n7\n"])
+def test_release_refuses_an_unexpected_table(table):
+    with pytest.raises(ValueError, match=r"repo_id|repository ID"):
+        collect.release_table(table)
+
+
 def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items):
     paths = RunPaths(tmp_path)
     client = FakeClient(
         {
-            TimeSlice(DAY_1).query: items(1, 3) + items(4, 2, stars=100),
-            TimeSlice(DAY_2).query: items(4, 1) + items(6, 2, stars=1000),
+            TimeSlice(DAY_1).query: items(900_001, 3) + items(900_004, 2, stars=100),
+            TimeSlice(DAY_2).query: items(900_004, 1) + items(900_006, 2, stars=1000),
         }
     )
 
@@ -192,9 +207,16 @@ def test_run_writes_a_raw_table_and_metadata_that_agree(tmp_path, items):
     metadata = json.loads(paths.metadata.read_text(encoding="utf-8"))
     digest = hashlib.sha256(paths.raw_table.read_bytes()).hexdigest()
     assert tuple(rows[0]) == FIELD_NAMES
+    # Local keys instead of the GitHub IDs, also for a repository that is returned twice
     assert [int(row["repo_id"]) for row in rows] == [1, 2, 3, 4, 5, 4, 6, 7]
+    assert all(b"90000" not in path.read_bytes() for path in (paths.raw_table, paths.metadata))
     assert b"\r" not in paths.raw_table.read_bytes()
-    assert metadata["raw_table"] == {"file": "repositories_raw.csv", "rows": 8, "sha256": digest}
+    assert metadata["raw_table"] == {
+        "file": "repositories_raw.csv",
+        "rows": 8,
+        "sha256": digest,
+        "repo_id": collect.LOCAL_KEY,
+    }
     assert metadata["sample"] == {
         "distinct_repositories": 7,
         "bands": {"low": 3, "medium": 2, "high": 2},

@@ -31,3 +31,11 @@ report/cover.json
 
 # Collector working files (resume cache, cool-down marker)
 data/raw/.cache/
+
+# Original raw table with GitHub IDs. It must stay on this computer
+data/private/
+
+# Working files that are not handed in
+submission/
+FINAL_REVIEW.md
+/docs/SUBMISSION_CHECKLIST.md

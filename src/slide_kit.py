@@ -81,10 +81,13 @@ class Deck:
 
     def text(self, box: Box, paragraphs: str | Sequence[str], size: float = 18, *,
              color: THEME = INK, bold: bool = False, align: PP_ALIGN = PP_ALIGN.LEFT,
-             anchor: MSO_ANCHOR = MSO_ANCHOR.TOP, gap: float = 8) -> None:  # fmt: skip
+             anchor: MSO_ANCHOR = MSO_ANCHOR.TOP, gap: float = 8,
+             url: str | None = None) -> None:  # fmt: skip
         """Add a text box. ``**words**`` are set in bold."""
         shape = self.slide.shapes.add_textbox(*map(Inches, box))
         self._write(shape.text_frame, paragraphs, size, color, bold, align, anchor, gap)
+        if url:
+            shape.click_action.hyperlink.address = url
 
     def card(self, box: Box, heading: str, paragraphs: str | Sequence[str], size: float = 16, *,
              fill: THEME = PALE, color: THEME = INK, heading_color: THEME = DARK_BLUE,

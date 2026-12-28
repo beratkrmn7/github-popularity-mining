@@ -29,6 +29,14 @@ def test_fill_replaces_quotes_and_remembers_them() -> None:
     assert check_slides.typed_numbers(deck) == {"42": 1}
 
 
+def test_last_slide_links_to_project(deck: Deck) -> None:
+    repository = "github.com/beratkrmn7/github-popularity-mining"
+    shapes = deck.presentation.slides[-1].shapes
+    links = [s for s in shapes if s.has_text_frame and repository in s.text]
+    assert len(links) == 1
+    assert links[0].click_action.hyperlink.address == f"https://{repository}"
+
+
 def test_every_quoted_number_agrees_with_its_table(deck: Deck) -> None:
     assert all(row["agrees"] == "yes" for row in check_quotes(deck.quotes))
 

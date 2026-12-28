@@ -128,7 +128,30 @@ def test_examples_are_rounded_and_show_neither_id_nor_day():
     assert not {"created_day", "repo_id", "age_days"} & set(anomaly.EXAMPLE_COLUMNS)
 
 
-def test_mean_share_of_beaten_rows_is_the_roc_auc():
+def test_every_row_is_in_exactly_one_category():
+    before = pd.Series([10, 20, 30, 40, 50])
+    after = pd.Series([15, 20, 30, 40, 50])
+
+    categories = anomaly.category_of(before, after, selected=np.array([0, 2]))
+
+    assert categories.tolist() == [
+        anomaly.CHANGED,
+        anomaly.NOT_SELECTED,
+        anomaly.IDENTICAL,
+        anomaly.NOT_SELECTED,
+        anomaly.NOT_SELECTED,
+    ]
+    assert set(categories) <= set(anomaly.CATEGORIES)
+
+
+def test_a_changed_row_that_was_not_selected_is_an_error():
+    with pytest.raises(ValueError, match="not selected"):
+        anomaly.category_of(pd.Series([1, 2]), pd.Series([1, 3]), selected=np.array([0]))
+
+
+@pytest.fixture
+def one_repetition(monkeypatch):
+    """Run the check once on a small table in which two selected rows keep their stars."""
     counts = pd.DataFrame(
         {
             "stars": np.random.default_rng(3).integers(10, 500, 300),
@@ -137,12 +160,49 @@ def test_mean_share_of_beaten_rows_is_the_roc_auc():
             "age_days": 500,
         }
     )
+    exchanged, selected = anomaly.exchange_stars(counts, seed=2, share=0.05)
+    exchanged.loc[selected[:2], "stars"] = counts.loc[selected[:2], "stars"]
+    monkeypatch.setattr(anomaly, "exchange_stars", lambda *_: (exchanged, selected))
     flags = {name: np.zeros(300, dtype=bool) for name in anomaly.METHODS}
+    return counts, exchanged, selected, run_anomaly.check_once(counts, flags, seed=2)
 
-    checked = run_anomaly.check_once(counts, flags, seed=2)
 
-    changed, drawn = anomaly.exchange_stars(counts, seed=2)
-    is_changed = np.isin(np.arange(300), drawn)
-    scores = anomaly.lof_scores(anomaly.feature_matrix(changed))
-    beaten = checked.loc[checked["method"] == "lof", "beats_unchanged"].mean()
-    assert beaten == pytest.approx(roc_auc_score(is_changed, scores))
+def test_both_areas_under_the_curve_match_scikit_learn(one_repetition):
+    counts, exchanged, selected, checked = one_repetition
+    scores = anomaly.lof_scores(anomaly.feature_matrix(exchanged))
+    is_changed = counts["stars"].ne(exchanged["stars"])
+    is_selected = np.isin(np.arange(len(counts)), selected)
+
+    result = run_anomaly.summarise_check(checked).loc["lof"]
+
+    # Changed rows against all rows with their old stars, and selected against other rows
+    assert result["roc_auc"] == pytest.approx(roc_auc_score(is_changed, scores))
+    assert result["selected_roc_auc"] == pytest.approx(roc_auc_score(is_selected, scores))
+
+
+def test_categories_are_exhaustive_and_keep_every_flag(one_repetition):
+    counts, exchanged, selected, checked = one_repetition
+
+    table = run_anomaly.count_categories(checked, len(counts))
+
+    assert table.index.tolist() == list(anomaly.CATEGORIES)
+    assert table["rows"].tolist() == [len(selected) - 2, 2, len(counts) - len(selected)]
+    for name, method in anomaly.METHODS.items():
+        flagged = anomaly.flag(method(anomaly.feature_matrix(exchanged)))
+        assert table[f"{name}_flagged"].sum() == flagged.sum()
+
+
+def test_rates_use_the_rows_that_they_name(one_repetition):
+    *_, selected, checked = one_repetition
+
+    result = run_anomaly.summarise_check(checked)
+
+    assert (result["selected_rows"] == len(selected)).all()
+    assert (result["changed_rows"] == len(selected) - 2).all()
+    assert (result["unchanged_draws"] == 2).all()
+    assert result["flagged_percent"].to_list() == pytest.approx(
+        (100 * result["flagged"] / result["changed_rows"]).to_list()
+    )
+    assert result["selected_flagged_percent"].to_list() == pytest.approx(
+        (100 * result["selected_flagged"] / result["selected_rows"]).to_list()
+    )

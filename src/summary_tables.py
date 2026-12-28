@@ -7,16 +7,23 @@ Nothing is fitted here except the two components of the cluster figure. Run from
 
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 from sklearn.decomposition import PCA
+from sklearn.metrics import f1_score
 from sklearn.preprocessing import StandardScaler
 
 from src import anomaly, clustering, config
 from src.cleaning_log import LONG_DESCRIPTION
+from src.compare import HELD_OUT
+from src.evaluation import join_rows
+from src.features import TARGET
 from src.modelling import BALANCED, GROUPED, PLAIN
 from src.prepare import CLEAN_TABLE
 from src.run_anomaly import SCORES
 from src.scoring import HIGH, score_predictions
+from src.share import SHARED_METADATA
 from src.split import BANDS, TEST, TRAIN
 
 FACTS = config.TABLES_DIR / "report_facts.csv"
@@ -29,6 +36,7 @@ VARIANTS = {
     (GROUPED, "without days_since_push"): "/without_push",
 }
 RECENT_DAYS = 90
+EXTREME_DESCRIPTION = 100_000  # characters
 Fact = tuple[float, str]
 
 
@@ -46,7 +54,11 @@ def main() -> None:
         **clustering_facts(),
         **classification_facts(table, folds),
         **year_facts(table),
+        **pooled_year_facts(table),
+        **early_push_facts(table),
         **anomaly_facts(),
+        **description_facts(table),
+        **review_facts(folds),
     }
     listed = pd.DataFrame(facts, index=["value", "computed_from"]).T.rename_axis("fact")
     listed.to_csv(FACTS, lineterminator="\n")
@@ -145,6 +157,35 @@ def sample_facts(table: pd.DataFrame) -> dict[str, Fact]:
     return {name: (value, CLEAN) for name, value in facts.items()}
 
 
+def description_facts(table: pd.DataFrame) -> dict[str, Fact]:
+    """Missing descriptions by band on the training days, and the few extremely long ones."""
+    train = table[table["split"] == TRAIN]
+    is_missing = (train["description_length"] == 0).groupby(train["popularity_band"]).mean() * 100
+    lengths = table["description_length"]
+    is_extreme = lengths > EXTREME_DESCRIPTION
+    without = lengths[~is_extreme].var()
+    return {
+        **{f"no_description_{band}_percent": (is_missing[band], CLEAN) for band in ("low", HIGH)},
+        "extreme_descriptions": (int(is_extreme.sum()), CLEAN),
+        "extreme_descriptions_variance_percent": ((1 - without / lengths.var()) * 100, CLEAN),
+    }
+
+
+def early_push_facts(table: pd.DataFrame) -> dict[str, Fact]:
+    """Repositories whose last push is earlier than their creation.
+
+    ``pushed_before_created`` compares the exact times. The calendar days can still be equal, so
+    rows with an earlier calendar day are counted separately, for all days and the training days.
+    """
+    train = table[table["split"] == TRAIN]
+    facts = {"pushed_before_created_train": int(train["pushed_before_created"].sum())}
+    for side, rows in (("", table), ("_train", train)):
+        days_earlier = rows["days_since_push"] - rows["age_days"]
+        facts[f"pushed_on_earlier_day{side}"] = int((days_earlier > 0).sum())
+        facts[f"pushed_most_days_earlier{side}"] = int(days_earlier.max())
+    return {name: (value, CLEAN) for name, value in facts.items()}
+
+
 def owner_facts(table: pd.DataFrame) -> dict[str, Fact]:
     """The comparison of owners in percent and percentage points, and as a ratio of shares."""
     source = "owner_type_comparison.csv"
@@ -207,6 +248,7 @@ def classification_facts(table: pd.DataFrame, folds: pd.DataFrame) -> dict[str, 
     linear = counts[counts["model"] == "logistic_regression"].set_index("actual")["high"]
     grouped = _stored("cv_folds").query("validation == @GROUPED")
     share = table.loc[table["split"] == TEST, "popularity_band"].eq(HIGH).mean()
+    low = _stored("test_confusion").set_index("actual").loc["low"]
     return {
         "forest_ahead_mean": (gap.mean(), "cv_fold_scores.csv"),
         "forest_ahead_sd": (gap.std(ddof=1), "cv_fold_scores.csv"),
@@ -221,6 +263,7 @@ def classification_facts(table: pd.DataFrame, folds: pd.DataFrame) -> dict[str, 
             flagged_wrongly / errors["true positive (high, found)"],
             "test_high_band_errors.csv",
         ),
+        "test_low_called_higher": (int(low["medium"] + low["high"]), "test_confusion.csv"),
         "test_ap_over_share": (scores["ap_high"] / share, "test_scores.csv"),
         "linear_wrong_per_correct": (
             (linear["low"] + linear["medium"]) / linear["high"],
@@ -230,9 +273,12 @@ def classification_facts(table: pd.DataFrame, folds: pd.DataFrame) -> dict[str, 
 
 
 def year_facts(table: pd.DataFrame) -> dict[str, Fact]:
-    """Results by year of the cross-validation, averaged with the years of either side.
+    """Weighted means of the yearly scores of the cross-validation.
 
-    The difference shows how much of the lower test result the other mix of years could explain.
+    The weight of a year is its number of repositories on the training or on the test days. This is
+    a descriptive sensitivity check: macro F1 is not linear, so a mean of yearly scores is in
+    general not the macro F1 of the pooled predictions (see ``pooled_year_facts``), and the
+    difference is no exact decomposition of the test result.
     """
     by_year = _stored("cv_by_year").set_index("rows")
     years = table["created_day"].str[:4].astype(int)
@@ -245,6 +291,29 @@ def year_facts(table: pd.DataFrame) -> dict[str, Fact]:
     return facts
 
 
+def pooled_year_facts(table: pd.DataFrame) -> dict[str, Fact]:
+    """Macro F1 of the stored held-out predictions, every row weighted by its creation year.
+
+    On the training side every weight is 1. On the test side the weights give each year the share
+    that it has on the test days, so 2019 counts nothing. Mean over the repetitions.
+    """
+    years = table["created_day"].str[:4]
+    share = {
+        side: years[table["split"] == side].value_counts(normalize=True) for side in (TRAIN, TEST)
+    }
+    held_out = join_rows(pd.read_csv(HELD_OUT), table)
+    facts = {}
+    for side in (TRAIN, TEST):
+        weight_of_year = share[side].div(share[TRAIN], fill_value=0.0)
+        weighted = held_out.assign(weight=held_out["created_day"].str[:4].map(weight_of_year))
+        scores = [
+            f1_score(rows[TARGET], rows["predicted"], average="macro", sample_weight=rows["weight"])
+            for _, rows in weighted.groupby("seed")
+        ]
+        facts[f"year_mix_pooled_macro_f1_{side}"] = (sum(scores) / len(scores), HELD_OUT.name)
+    return facts
+
+
 def anomaly_facts() -> dict[str, Fact]:
     changes = _stored("anomaly_sensitivity")
     seeds = changes.query("method == 'isolation_forest' and threshold_percent == 1")["jaccard"]
@@ -253,6 +322,9 @@ def anomaly_facts() -> dict[str, Fact]:
     sizes = _stored("anomaly_check_by_change").query("method == 'lof'")
     grown = _stored("anomaly_check_by_change").query(
         "size == 'above 10' and direction == 'more stars'"
+    )
+    shrunk = _stored("anomaly_check_by_change").query(
+        "size == 'above 10' and direction == 'fewer stars'"
     )
     rows, scores = anomaly.load_rows(), pd.read_csv(SCORES)
     flagged = anomaly.flag(scores["isolation_forest"])
@@ -282,9 +354,40 @@ def anomaly_facts() -> dict[str, Fact]:
             f"large_increase_found_{method}": (percent, "anomaly_check_by_change.csv")
             for method, percent in zip(grown["method"], grown["flagged_percent"], strict=True)
         },
+        **{
+            f"large_decrease_{when}_{row.method}": (percent, "anomaly_check_by_change.csv")
+            for row in shrunk.itertuples()
+            for when, percent in (
+                ("before", row.flagged_before_percent),
+                ("found", row.flagged_percent),
+            )
+        },
         "small_exchanges_percent": (
             small / sizes["changed_rows"].sum() * 100,
             "anomaly_check_by_change.csv",
+        ),
+    }
+
+
+def review_facts(folds: pd.DataFrame) -> dict[str, Fact]:
+    """Results of the checks that were added in the final review (Amendment 6)."""
+    main = folds[(folds["validation"] == GROUPED) & (folds["predictors"] == "all")]
+    ranking = main.pivot(index=["seed", "fold"], columns="model", values="ap_high")
+    gap = ranking["random_forest"] - ranking["logistic_regression"]
+    by_fold = _stored("log_rule_by_fold")
+    shared = json.loads(SHARED_METADATA.read_text(encoding="utf-8"))["unique_rows_percent"]
+    return {
+        "ap_gap_lowest": (gap.min(), "cv_fold_scores.csv"),
+        "ap_gap_highest": (gap.max(), "cv_fold_scores.csv"),
+        "log_rule_folds": (len(by_fold), "log_rule_by_fold.csv"),
+        "log_rule_folds_same": (
+            int((by_fold["same_decision"] & by_fold["same_data"]).sum()),
+            "log_rule_by_fold.csv",
+        ),
+        "unique_creation_time_percent": (shared["raw table: created_at"], SHARED_METADATA.name),
+        "unique_shared_rows_percent": (
+            shared["created_day, size_kb, language, description_length"],
+            SHARED_METADATA.name,
         ),
     }
 

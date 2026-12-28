@@ -1,8 +1,13 @@
 """The planned comparison of organization-owned and user-owned repositories.
 
-Repositories created on the same day are not independent, so uncertainty comes from a cluster
-bootstrap that resamples whole days (docs/PROPOSAL.md, Amendments 1 and 2). Star counts are first
-tabulated by day and owner type. A resample is then a weighted sum of tables, which gives the same
+H0: the distributions of star counts are the same for both owner types. H1: they differ
+(two-sided, 5% level). Equal distributions imply a rank-biserial correlation of 0.
+
+Repositories created on the same day may depend on each other, so uncertainty comes from a cluster
+bootstrap that resamples whole days (docs/PROPOSAL.md, Amendments 1 and 2). This preserves the
+dependence within days. It treats the days as approximately independent and does not keep the number
+of days per year, so the coverage of the intervals is approximate. Star counts are first tabulated
+by day and owner type. A resample is then a weighted sum of tables, which gives the same
 result as copying the rows and is much faster.
 """
 
@@ -27,6 +32,16 @@ class StarCounts(NamedTuple):
 
     by_day: np.ndarray  # shape: days x owner types x distinct star counts
     stars: np.ndarray  # the distinct star counts in ascending order
+
+
+class SignTest(NamedTuple):
+    """Days with a positive, negative, zero or missing difference, and the exact p-value."""
+
+    positive: int
+    negative: int
+    tied: int
+    missing: int
+    p_value: float
 
 
 def count_stars(table: pd.DataFrame) -> StarCounts:
@@ -65,8 +80,76 @@ def cluster_bootstrap(counts: StarCounts, n_resamples: int, seed: int) -> np.nda
     return np.array([effects(resample, counts.stars) for resample in resampled])
 
 
+def daily_effects(table: pd.DataFrame) -> pd.DataFrame:
+    """Compare the two owner types inside every day, one row per day.
+
+    A day without one of the owner types has no comparison and gets NaN. The differences are built
+    from whole numbers, so a tie is exactly zero.
+    """
+    counts = count_stars(table)
+    organization, user = counts.by_day[:, 0], counts.by_day[:, 1]
+    n_organization, n_user = organization.sum(axis=1), user.sum(axis=1)
+    is_high = counts.stars >= config.HIGH_MIN_STARS
+    up_to = np.cumsum(user, axis=1)
+    wins_minus_losses = (organization * (up_to - user - (n_user[:, None] - up_to))).sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        share_organization = organization[:, is_high].sum(axis=1) / n_organization
+        share_user = user[:, is_high].sum(axis=1) / n_user
+        rank_biserial = wins_minus_losses / (n_organization * n_user)
+    return pd.DataFrame(
+        {
+            "n_organization": n_organization.astype(int),
+            "n_user": n_user.astype(int),
+            "high_share_organization": share_organization,
+            "high_share_user": share_user,
+            "difference": share_organization - share_user,
+            "rank_biserial": rank_biserial,
+        },
+        index=pd.Index(np.unique(table["created_day"].astype(str)), name="created_day"),
+    )
+
+
+def sign_test(differences: pd.Series) -> SignTest:
+    """Two-sided exact sign test. Every day has one vote. Ties and missing days have none."""
+    positive, negative = int((differences > 0).sum()), int((differences < 0).sum())
+    n_votes = positive + negative
+    p_value = stats.binomtest(positive, n_votes, 0.5).pvalue if n_votes else float("nan")
+    missing = int(differences.isna().sum())
+    return SignTest(positive, negative, len(differences) - n_votes - missing, missing, p_value)
+
+
+def daily_sign_test(table: pd.DataFrame) -> dict[str, int | float]:
+    """Post-hoc sensitivity analysis: in how many days are organizations ahead?
+
+    It was added in the final review and is not part of the plan (docs/PROPOSAL.md, Amendment 6).
+    The test is done for the daily difference in high shares and for the daily rank-biserial
+    correlation, which is the effect of the planned test inside one day. H0: among the days without
+    a tie, either owner type is equally likely to have the larger value. H1: the probabilities
+    differ. This is no direct test of equal star distributions.
+    """
+    daily = daily_effects(table)
+    shares, ranks = sign_test(daily["difference"]), sign_test(daily["rank_biserial"])
+    return {
+        "days_organization_higher": shares.positive,
+        "days_user_higher": shares.negative,
+        "days_tied": shares.tied,
+        "days_unpaired": shares.missing,
+        "sign_test_p": shares.p_value,
+        "median_daily_difference": daily["difference"].median(),
+        "rank_days_organization_higher": ranks.positive,
+        "rank_days_user_higher": ranks.negative,
+        "rank_days_tied": ranks.tied,
+        "rank_sign_test_p": ranks.p_value,
+        "median_daily_rank_biserial": daily["rank_biserial"].median(),
+    }
+
+
 def compare_owner_types(table: pd.DataFrame, n_resamples: int = N_RESAMPLES) -> pd.Series:
-    """Run the two-sided Mann-Whitney U test and add both effects with their intervals."""
+    """Run the planned two-sided Mann-Whitney U test and add what respects the days.
+
+    ``p_value`` assumes independent rows, which cannot be assumed for repositories of one day. The
+    intervals and the sign tests need independent days, but not independent rows.
+    """
     organization, user = (table.loc[table["owner_type"] == name, "stars"] for name in OWNER_TYPES)
     test = stats.mannwhitneyu(organization, user, alternative="two-sided", method="asymptotic")
     counts = count_stars(table)
@@ -90,6 +173,7 @@ def compare_owner_types(table: pd.DataFrame, n_resamples: int = N_RESAMPLES) -> 
             "difference": difference,
             "difference_low": d_low,
             "difference_high": d_high,
+            **daily_sign_test(table),
         },
         dtype=object,
     )

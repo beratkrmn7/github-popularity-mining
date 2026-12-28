@@ -126,6 +126,17 @@ def test_day_clusters_are_listed_as_a_limitation(run_files):
     assert "cluster bootstrap" in text and "StratifiedGroupKFold" in text
 
 
+def test_log_names_the_original_table_if_the_ids_were_replaced(run_files):
+    assert "GitHub IDs" not in collection_log.render(run_files)
+    raw_table = {**METADATA["raw_table"], "source_sha256": "def456"}
+    run_files.metadata.write_text(json.dumps({**METADATA, "raw_table": raw_table}), "utf-8")
+
+    text = collection_log.render(run_files)
+
+    assert "| SHA-256 of the original with GitHub IDs | `def456` |" in text
+    assert "replaced by local keys" in text
+
+
 def test_log_confirms_that_the_first_days_are_unchanged(run_files):
     assert "The first 2 rows are byte-identical" in collection_log.render(run_files)
 

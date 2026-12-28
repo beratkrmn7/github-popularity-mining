@@ -5,13 +5,13 @@ Field names in the "API source" column refer to one element of `items` in its re
 
 ## 1. Raw table: `data/raw/repositories_raw.csv`
 
-One row is one repository as returned by the API. Rows are kept exactly as received, so a repository would appear twice if the API returned it twice.
+One row is one repository as returned by the API. The values are kept as received, with one exception: `repo_id` holds a local key instead of the GitHub ID (final review, 2026-12-28). The rows are pseudonymous and not anonymous. [ETHICS.md](ETHICS.md), section 8, lists the five versions of the data and says which one the public GitHub repository shows. A repository would appear twice, with the same key, if the API returned it twice.
 A row can also hold fewer than 10 stars, although the query asks for 10 or more. [COLLECTION_LOG.md](COLLECTION_LOG.md), section 5, lists these rows and explains the likely reason.
 An empty cell means that the API returned `null`. Times are UTC in ISO 8601 format. Booleans are `True` or `False`.
 
 | Field | Type | Unit | Meaning | API source | Role |
 |---|---|---|---|---|---|
-| `repo_id` | integer | none | Numeric repository ID | `id` | Identifier, used only to remove duplicates |
+| `repo_id` | integer | none | Local key: 1, 2, 3 and so on, in the order of first appearance. It has no meaning outside this project | made from `id` | Used only to remove duplicates |
 | `created_at` | datetime | UTC | When the repository was created | `created_at` | Used to derive `age_days` and the validation group |
 | `pushed_at` | datetime | UTC | Last push to any branch | `pushed_at` | Used to derive `days_since_push` |
 | `size_kb` | integer | kilobytes | Repository size | `size` | Predictor, numeric |
@@ -46,7 +46,7 @@ One row is one repository of the population. The rules are in Amendment 2 of [PR
 | `popularity_band` | low: 10 to 99 stars, medium: 100 to 999, high: 1,000 or more | Target |
 | `created_day` | UTC date of `created_at` | Group for the split and for validation |
 | `age_days` | UTC date of `collected_at` minus UTC date of `created_at`, in whole days. 60 distinct values, one per sampled day | Predictor, numeric |
-| `days_since_push` | UTC date of `collected_at` minus UTC date of `pushed_at`, in whole days | Predictor, numeric, tested for leakage |
+| `days_since_push` | UTC date of `collected_at` minus UTC date of `pushed_at`, in whole days | Predictor, numeric. It may be a consequence of popularity, so results are also given without it |
 | `size_kb`, `n_topics`, `description_length` | As in the raw table | Predictors, numeric, used as `log1p` |
 | `language` | As in the raw table. Empty becomes `None detected`, `Vim script` becomes `Vim Script` | Predictor, categorical |
 | `license` | `license_spdx`. Empty becomes `No license`, `NOASSERTION` stays separate | Predictor, categorical |
@@ -89,7 +89,28 @@ One row is one HTTP attempt, including failed ones.
 
 ## 4. Run metadata: `data/raw/collection_metadata.json`
 
-Endpoint, API version, query template, seed, all drawn days, software versions, SHA-256 of the raw table, sample size by band, rows received with fewer than 10 stars, and one summary per collected day.
+Endpoint, API version, query template, seed, all drawn days, software versions, SHA-256 of the raw table (`sha256`) and of the original table with GitHub IDs (`source_sha256`, added once in the final review), the meaning of `repo_id`, sample size by band, rows received with fewer than 10 stars, and one summary per collected day.
+
+## 5. Copy for sharing: `data/shared/repositories_shared.csv`
+
+Written by `python -m src.share`. One row is one repository, in the order of the raw table. The table gives exactly the same analysis table as section 2, but it is **not anonymous**, see [ETHICS.md](ETHICS.md), section 8.
+
+| Field | Definition |
+|---|---|
+| `created_day`, `pushed_day`, `collected_day` | UTC dates of `created_at`, `pushed_at` and `collected_at` |
+| `pushed_before_created` | `pushed_at` is earlier than `created_at`. Computed before the exact times were left out |
+| all other fields | As in the raw table |
+
+`repo_id`, the exact times and `query` are left out. `shared_metadata.json` holds the checksums, the list of omitted fields and the share of rows that are unique for some combinations of values.
+
+## 6. Result tables of the final review
+
+| File | One row is | Fields |
+|---|---|---|
+| `reports/tables/owner_type_comparison.csv` | One statistic of the owner comparison | Three columns: all repositories, without empty-like ones, training days only. The rows from `days_organization_higher` on belong to the post-hoc sign tests. `rank_` marks the version with the rank-biserial correlation of each day |
+| `reports/tables/log_rule_by_fold.csv` | One training fold | Predictors that get `log1p` by the rule, whether this is the same decision and the same prepared data as in the pipeline, and by how much `log1p` brings each skewness closer to zero |
+| `reports/tables/anomaly_check_categories.csv` | One category of rows in the check with exchanged stars: changed, selected but identical, not selected | Number of rows and flags of each method, 20 repetitions together |
+| `reports/tables/anomaly_check.csv` | One method | Results for the changed rows. The fields that start with `selected_` are the planned version, which counted all selected rows. `unchanged_draws` is the difference between the two |
 
 ## Definitions checked in the GitHub documentation
 

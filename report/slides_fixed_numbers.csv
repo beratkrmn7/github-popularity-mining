@@ -1,17 +1,17 @@
 number,times,meaning
+0,1,Value of the rank-biserial correlation if both distributions are equal
 0.001,1,Limit below which a p-value is only reported as smaller
-0.3,1,"max_features of the chosen random forest, see reports/model/selected_model.json"
 1,13,Name of the score F1; cluster label; chance of being flagged in percent
-2,3,"Number of clusters; cluster label; 'less than 2 percent', see facts:high_percent"
+2,4,"Number of clusters; cluster label; smallest k of the search range; 'less than 2 percent', see facts:high_percent"
 3,2,Number of clusters; cluster label
 4,3,Number of clusters; cluster label
-5,1,Number of clusters
+5,2,Number of clusters; significance level in percent
 6,1,Number of clusters
 7,2,Number of clusters; user name in the link
 8,1,Number of clusters
 9,1,Number of clusters
-10,4,Lowest number of stars; factor of change; number of clusters
-25,1,Searches per minute
+10,6,Lowest number of stars; factor of change; number of clusters; largest k of the search range
+24,2,24 December 2026 (collection)
 90,3,"Days that count as recent, src/summary_tables.py"
 95,2,Confidence level in percent
 99,1,Upper limit of the low band
@@ -24,4 +24,5 @@ number,times,meaning
 2022,1,Row label
 2023,1,Row label
 2024,1,Row label
-2025,4,Last year of the sample; row label
+2025,3,Last year of the sample; row label
+2026,2,24 December 2026 (collection)

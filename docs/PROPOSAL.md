@@ -3,7 +3,7 @@
 Written on 2026-12-24 and committed before any repository data were collected.
 The target, the thresholds, the sampling plan and the stopping rule below are fixed from this point on.
 
-> **Amended five times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25), with a correction of the repeated folds in [Amendment 4](#amendment-4-2026-12-25). Rules for the anomaly detection are in [Amendment 5](#amendment-5-2026-12-25). The original text below is unchanged.
+> **Amended six times.** The sample is now a fixed 60 days, see [Amendment 1](#amendment-1-2026-12-24). Rules for the split, cleaning and inference are in [Amendment 2](#amendment-2-2026-12-24). Rules for clustering and classification are in [Amendment 3](#amendment-3-2026-12-25), with a correction of the repeated folds in [Amendment 4](#amendment-4-2026-12-25). Rules for the anomaly detection are in [Amendment 5](#amendment-5-2026-12-25). [Amendment 6](#amendment-6-2026-12-28) comes from a final review after all results were known. The original text below is unchanged.
 
 ## 1. Research question
 
@@ -395,3 +395,38 @@ This check covers one kind of anomaly that we made ourselves. It does not show t
 - From the exploratory analysis: distributions and outlier counts of the single fields, and Spearman correlations of stars with forks (0.63) and open issues (0.35) on the training days.
 - Run times of both methods, measured on random numbers.
 - No score of either method has been computed on the data.
+
+## Amendment 6 (2026-12-28)
+
+**Written after all results were known, including the final test.** Unlike Amendments 1, 2, 3 and 5, nothing here was planned before the results existed. It records the corrections and additions of a final methodological review.
+
+### What stays the same
+
+The question, population, sample, thresholds, train/test split, preprocessing code (`src/features.py`, `src/modelling.py`), settings, chosen model and stored predictions are unchanged. No model was tuned or fitted again, and the final test was not repeated. Its scores were computed again from the stored predictions and are the same as before.
+
+### Additions (post hoc)
+
+| Topic | What was added | Why |
+|---|---|---|
+| Comparison of owner types, one vote per day | For every day: the share of high repositories among organizations minus the share among users, and the rank-biserial correlation within the day. A two-sided exact sign test for each. All 60 days, and the 48 training days alone | The p-value of the Mann-Whitney test assumes independent rows. A sign test with one vote per day needs independent days, but not independent rows. Its null hypothesis is that both groups are equally likely to lead on a day |
+| Transformations in every fold | The `log1p` rule of Amendment 2 is applied again inside each of the 35 training folds (5 of the search, 15 with whole days, 15 plain stratified), `python -m src.log_rule` | The list was decided once on all 48 training days, so held-out folds were part of the rows behind it. All 35 folds give the same list and the same prepared data |
+| Copy for sharing | `data/shared/`, without repository IDs and with dates instead of times, `python -m src.share` | It gives exactly the same analysis table and holds less identifying detail |
+| Mix of years, pooled | Macro F1 of the stored held-out predictions, weighted by the years of the test days (0.416, compared with 0.430 without weights) | The averages by year (0.415 and 0.428) are means of yearly scores and in general not the macro F1 of all predictions. Both are descriptive checks and no exact decomposition of the test result |
+
+The sign test of the shares looks at the direction of the daily differences. It does not test the same hypothesis as the Mann-Whitney test, which compares the star distributions of all repositories. The planned test, its p-value, the effect size and both intervals are still reported.
+
+### Corrections
+
+| Topic | Before | Now |
+|---|---|---|
+| Conclusion of the owner comparison | H₀ was called rejected because of p < 0.001 | The p-value alone is not used to reject H₀. As Amendment 2 says, the conclusion rests on the effect and its interval over days. The assumption of independent days is stated |
+| Check with artificial anomalies (Amendment 5) | All 7,560 selected rows were counted as changed | 199 of them received the number of stars that they already had. Shares and ROC areas are now given for the 7,361 rows that changed, next to the planned version. Seeds, exchanges and flags are the same |
+| Test days | Called “unseen” | They were not used to fit, tune or choose a model, but the descriptive statistics and the owner comparison include them, as fixed in Amendment 2 |
+| Comparison of models | “Practically equal”, “equally good” | The means are described as close or very similar. No equivalence and no general advantage is claimed |
+| Repository IDs | GitHub IDs in `data/raw/repositories_raw.csv` | Local keys (1, 2, 3, …). The original table is not handed in, and its checksum is in `collection_metadata.json`. The public repository (commit `e73f21d` and older ones) still contains it |
+| Mix of years | “Could explain” the lower test score | May contribute to it. This is not proven |
+| Normality tests | Read in the report without their assumption | The p-values need independent observations, which cannot be assumed within a day, so they are read with caution |
+| Pushes before the creation | “No point can lie far above the diagonal” | Counted by timestamp and by calendar day. All rows are kept, and the cause is unknown |
+| Empty-like repositories | “Not unusual” in the anomaly detection | Isolation Forest flagged none of them and LOF four, under the selected settings |
+
+Amendment 5 is not rewritten. Its description “the share of changed rows that is flagged” is what the corrected version now computes.

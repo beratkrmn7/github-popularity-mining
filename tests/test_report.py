@@ -95,6 +95,21 @@ def test_rounding_is_judged_at_the_precision_of_the_cell() -> None:
     assert check_tables.rounds_to(5.1263e11, "5.13e11")
 
 
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [
+        (7.5613e-07, f"7.6{report_tables.TIMES}10⁻⁷"),
+        (9.96e-05, f"1.0{report_tables.TIMES}10⁻⁴"),
+        (1e-16, "< 10⁻¹⁵"),
+        (0.0421, "0.042"),
+        (1.0, "1.000"),
+        (float("nan"), report_tables.NONE),
+    ],
+)
+def test_p_values_are_shown_with_a_readable_size(value: float, shown: str) -> None:
+    assert report_tables.p_value(value) == shown
+
+
 def test_check_notices_a_figure_that_is_never_mentioned() -> None:
     assert check_report.check_labels("#image() <fig-a> and @fig-b <fig-b>") == [
         "fig-a is never mentioned"
@@ -153,23 +168,87 @@ def test_statements_about_the_data() -> None:
     assert facts["raw_below_10_stars"] == 1
     assert sorted(empty) == ["language", "license_spdx"]
     assert facts["empty_license_percent"] > 40
+    assert facts["extreme_descriptions"] == 2
     assert 5.5 < stars["mean"] / stars["median"] < 6
     assert _table("outliers").loc["stars", "upper_fence"] < 1000
     assert float(owners["p_value"]) < 0.001
 
 
+def test_statement_about_last_pushes_of_older_repositories() -> None:
+    table = pd.read_csv(config.PROCESSED_DIR / "repositories_clean.csv")
+    pushes = table.loc[table["age_days"] > 1500, "days_since_push"]
+    days = pd.Timestamp("2026-12-24") - pd.to_timedelta(pushes, unit="D")
+    months = days.dt.strftime("%Y-%m").value_counts()
+
+    # More than in every other month from 2022 to 2025, and the peak in December is on the 8th
+    others = months[(months.index >= "2022-01") & (months.index < "2026-01")]
+    assert set(others.index[:2]) == {"2022-12", "2023-01"}
+    assert days[days.dt.strftime("%Y-%m") == "2022-12"].mode().item() == pd.Timestamp("2022-12-08")
+
+
 def test_statement_that_organizations_are_ahead_for_every_number_of_stars() -> None:
     table = pd.read_csv(config.PROCESSED_DIR / "repositories_clean.csv")
-    limits = sorted(table["stars"].unique())[1:]
-    shares = {
-        owner: [(rows["stars"] >= limit).mean() for limit in limits]
-        for owner, rows in table.groupby("owner_type")
-    }
-
-    assert all(
-        organization > user
-        for organization, user in zip(shares["Organization"], shares["User"], strict=True)
+    limits = sorted(table["stars"].unique())
+    shares = pd.DataFrame(
+        {
+            owner: [(rows["stars"] >= limit).mean() for limit in limits]
+            for owner, rows in table.groupby("owner_type")
+        },
+        index=limits,
     )
+    above = shares.iloc[1:]
+
+    # Both groups start at 100%, because 10 stars define the population
+    assert limits[0] == config.MIN_STARS
+    assert shares.iloc[0].eq(1).all()
+    assert (above["Organization"] > above["User"]).all()
+    # "The ratio does not rise at every step"
+    ratio = above["Organization"] / above["User"]
+    assert ratio[ratio.index >= 1000].iloc[0] > ratio[ratio.index >= 100].iloc[0]
+    assert (ratio.diff().dropna() < 0).any()
+
+
+def test_statements_about_pushes_before_the_creation() -> None:
+    table = pd.read_csv(config.PROCESSED_DIR / "repositories_clean.csv")
+    above_diagonal = table["days_since_push"] > table["age_days"]
+
+    # An earlier calendar day implies an earlier time, but not the other way round
+    assert table.loc[above_diagonal, "pushed_before_created"].all()
+    assert above_diagonal.sum() < table["pushed_before_created"].sum()
+
+
+def test_statements_about_the_descriptive_statistics() -> None:
+    table = _table("descriptives_all")
+
+    assert 5.5 < table.loc["stars", "mean"] / table.loc["stars", "median"] < 6
+    assert abs(table.loc["age_days", "mean"] / table.loc["age_days", "median"] - 1) < 0.02
+    assert abs(table.loc["age_days", "skewness"]) < 0.1
+    assert (table.loc[["n_topics", "forks", "open_issues"], "mode"] == 0).all()
+    clean = pd.read_csv(config.PROCESSED_DIR / "repositories_clean.csv")
+    assert clean["age_days"].nunique() == clean["created_day"].nunique()
+
+
+@pytest.mark.parametrize("rows", ["all repositories", "without empty-like", "training days only"])
+def test_statements_about_the_owner_comparison(rows: str) -> None:
+    result = _table("owner_type_comparison")[rows].astype(float)
+
+    # "The interval over days excludes 0" and "more than twice as large"
+    assert result["rank_biserial_low"] > 0
+    assert result["difference_low"] > 0
+    assert result["high_share_organization"] > 2 * result["high_share_user"]
+    # "there was no tie", and both sign tests point in the same direction at the 5% level
+    assert result[["days_tied", "days_unpaired", "rank_days_tied"]].eq(0).all()
+    assert result["days_organization_higher"] > result["days_user_higher"]
+    assert result["rank_days_organization_higher"] > result["rank_days_user_higher"]
+    assert result[["sign_test_p", "rank_sign_test_p"]].lt(0.05).all()
+
+
+def test_statement_that_every_fold_gives_the_same_transformations() -> None:
+    folds = _table("log_rule_by_fold")
+
+    assert len(folds) == 35
+    assert folds["same_decision"].all()
+    assert folds["same_data"].all()
 
 
 def test_statements_about_clusters() -> None:
@@ -192,8 +271,19 @@ def test_statements_about_models() -> None:
         assert scores.is_monotonic_decreasing, suffix
     forest, linear = runs.loc["random_forest"], runs.loc["logistic_regression"]
     assert f"{forest['ap_high_mean']:.3f}" == f"{linear['ap_high_mean']:.3f}"
+    # A small lead over boosting, and an average precision that is ahead in some folds only
+    facts = _table("report_facts")["value"].astype(float)
+    assert 0 < facts["forest_ahead_mean"] < facts["forest_ahead_sd"]
+    assert facts["ap_gap_lowest"] < 0 < facts["ap_gap_highest"]
+    assert linear["recall_high_mean"] > 2 * forest["recall_high_mean"]
+    assert linear["precision_high_mean"] < forest["precision_high_mean"] / 2
+    # Without the last push the logistic regression ranks the high band better
+    without = runs["ap_high_mean"].filter(like="/without_push")
+    assert without.idxmax() == "logistic_regression/without_push"
+    # "All models need only seconds"
+    assert _table("training_time")["max_s"].max() < 60
     importance = _table("permutation_importance_summary")["mean"]
-    assert importance.index[0] == "days_since_push"
+    assert list(importance.index[:4]) == ["days_since_push", "size_kb", "age_days", "n_topics"]
     assert importance.iloc[0] > 2 * importance.iloc[1]
 
 
@@ -207,8 +297,21 @@ def test_statements_about_the_test_result() -> None:
     assert test["accuracy"] < trivial["accuracy"]
     assert test["weighted_f1"] < trivial["weighted_f1"]
     assert (by_year.idxmin(), by_year.idxmax()) == (2025, 2019)
-    expected_fall = facts["year_mix_macro_f1_train"] - facts["year_mix_macro_f1_test"]
-    assert expected_fall > cross_validation["macro_f1_mean"] - test["macro_f1"]
+    # The overall scores agree, but the earlier recall of the high band is above the interval
+    intervals = _table("test_scores")
+    for score in ("macro_f1", "accuracy", "weighted_f1", "ap_high"):
+        low, high = intervals.loc[score, ["low", "high"]]
+        assert low < cross_validation[f"{score}_mean"] < high, score
+    recall = cross_validation["recall_high_mean"]
+    assert (
+        intervals.loc["recall_high", "high"] < recall < intervals.loc["recall_high", "high"] + 0.01
+    )
+    # "Most of the others are called low" (medium band)
+    medium = _table("test_confusion").loc["medium"]
+    assert medium["low"] > medium["high"]
+    # The years "may contribute": both ways to weight them lower the score
+    for name in ("year_mix_macro_f1", "year_mix_pooled_macro_f1"):
+        assert facts[f"{name}_test"] < facts[f"{name}_train"]
 
 
 def test_best_settings_lie_at_the_edge_as_reported() -> None:
@@ -230,7 +333,20 @@ def test_statements_about_anomalies() -> None:
     lof = examples[examples["method"] == "lof"]
     check = _table("anomaly_check")["flagged_percent"]
 
+    checked = _table("anomaly_check")
+    assert (checked["selected_rows"] - checked["unchanged_draws"]).equals(checked["changed_rows"])
+    forest = checked.loc["isolation_forest"]
+    assert f"{forest['flagged_percent']:.1f}" == f"{forest['selected_flagged_percent']:.1f}"
     assert summary["largest_group_of_identical_rows"] < 100
     assert check["isolation_forest"] < 1 < check["lof"] < 50
     assert len(lof.drop_duplicates(["stars", "forks", "open_issues"])) == 3
     assert lof["forks"].max() <= 1
+    # "Most of them therefore received no anomaly flag"
+    facts = _table("report_facts")["value"].astype(float)
+    empty_like = facts["empty_like"]
+    assert all(flagged < empty_like / 2 for flagged in summary["empty_like_flagged"].values())
+    # "This bar is therefore no successful detection"
+    before, after = (
+        facts[f"large_decrease_{when}_isolation_forest"] for when in ("before", "found")
+    )
+    assert before > after

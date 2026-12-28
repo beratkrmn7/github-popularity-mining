@@ -55,9 +55,9 @@ def agrees(cell: str, expected: Expected) -> bool:
 def numbers_in_cell(cell: str) -> list[str]:
     """Return the numbers of a cell. Powers of ten are written out, names are left alone."""
     powers = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
-    match = re.fullmatch(r"([\d.]+)\N{MULTIPLICATION SIGN}10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", cell)
+    match = re.fullmatch(r"([\d.]+)\N{MULTIPLICATION SIGN}10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", cell)
     if match:
-        return [f"{match[1]}e{match[2].translate(powers)}"]
+        return [f"{match[1]}e{'-' if match[2] else ''}{match[3].translate(powers)}"]
     return re.findall(r"(?<![\w-])\N{MINUS SIGN}?\d+(?:[.,]\d+)*(?![\w-])", cell)
 
 
@@ -186,6 +186,40 @@ def _cluster_sensitivity() -> list[Row]:
         {"Change": row["key"][0].upper() + row["key"][1:], "ARI": pick(row, "ari_with_main_result")}
         for row in read("clustering_sensitivity")
     ]
+
+
+def _owner_test() -> list[Row]:
+    table = keyed("owner_type_comparison")
+    columns = {"All 60 days": "all repositories", "Without empty-like": "without empty-like",
+               "48 training days": "training days only"}  # fmt: skip
+    points = 100.0
+    rows: tuple[tuple[str, tuple[str, ...], float], ...] = (
+        ("Organizations", ("n_organization",), 1),
+        ("Users", ("n_user",), 1),
+        ("Mann-Whitney U", ("u_statistic",), 1),
+        ("p, if rows were independent", ("p_value",), 1),
+        ("Rank-biserial correlation", ("rank_biserial",), 1),
+        ("95% interval, days resampled", ("rank_biserial_low", "rank_biserial_high"), 1),
+        ("Difference in high shares (points)", ("difference",), points),
+        ("95% interval, days resampled", ("difference_low", "difference_high"), points),
+        ("Days for organizations / users, high share",
+         ("days_organization_higher", "days_user_higher"), 1),
+        ("p, sign test", ("sign_test_p",), 1),
+        ("Days for organizations / users, ranks",
+         ("rank_days_organization_higher", "rank_days_user_higher"), 1),
+        ("p, sign test on ranks", ("rank_sign_test_p",), 1),
+    )  # fmt: skip
+
+    def expected(names: tuple[str, ...], column: str, scale: float) -> Expected:
+        values = [float(table[name][column]) * scale for name in names]
+        is_tiny = names[0].endswith(("p_value", "test_p")) and values[0] < 1e-15
+        return "< 10⁻¹⁵" if is_tiny else values
+
+    return [
+        {"": label, **{header: expected(names, column, scale)
+                       for header, column in columns.items()}}
+        for label, names, scale in rows
+    ]  # fmt: skip
 
 
 def _comparison() -> list[Row]:
@@ -320,7 +354,7 @@ def _anomaly_methods() -> list[Row]:
     first = {"Repositories": "repositories", "Median stars": "median_stars",
              "Median forks per star": "forks_per_star_median",
              "In the high band (%)": "high_percent",
-             "Extreme in a single value (%)": "extreme_in_one_value_percent"}  # fmt: skip
+             "Extreme in at least one value (%)": "extreme_in_one_value_percent"}  # fmt: skip
     second = {"More forks than stars (%)": "more forks than stars", "No forks (%)": "no forks",
               "More open issues than stars (%)": "more open issues than stars"}  # fmt: skip
     return [
@@ -377,19 +411,47 @@ def _anomaly_check() -> list[Row]:
         (row["size"], row["direction"], row["method"]): row
         for row in read("anomaly_check_by_change")
     }
-    return [
+    totals, categories = keyed("anomaly_check"), keyed("anomaly_check_categories")
+
+    def by_method(rows: Mapping[str, Stored], prefix: str = "") -> Row:
+        return {
+            f"{name}, {header}": pick(rows[method], prefix + column)
+            for name, method in {"Forest": FOREST, "LOF": LOF}.items()
+            for header, column in {
+                "before (%)": "flagged_before_percent",
+                "flagged (%)": "flagged_percent",
+                "ROC AUC": "roc_auc",
+            }.items()
+        }
+
+    def category(label: str, name: str) -> Row:
+        row = categories[name]
+        return {"Factor": label, "Direction": "\u2013", "Rows": pick(row, "rows"),
+                "Forest, before (%)": "\u2013",
+                "Forest, flagged (%)": pick(row, f"{FOREST}_percent"),
+                "Forest, ROC AUC": "\u2013",
+                "LOF, before (%)": "\u2013", "LOF, flagged (%)": pick(row, f"{LOF}_percent"),
+                "LOF, ROC AUC": "\u2013"}  # fmt: skip
+
+    changes: list[Row] = [
         {
             "Factor": size,
             "Direction": direction,
             "Rows": pick(table[size, direction, LOF], "changed_rows"),
-            "Forest, flagged (%)": pick(table[size, direction, FOREST], "flagged_percent"),
-            "Forest, ROC AUC": pick(table[size, direction, FOREST], "roc_auc"),
-            "LOF, flagged (%)": pick(table[size, direction, LOF], "flagged_percent"),
-            "LOF, ROC AUC": pick(table[size, direction, LOF], "roc_auc"),
+            **by_method({name: table[size, direction, name] for name in (FOREST, LOF)}),
         }
         for size in ("below 3", "3 to 10", "above 10")
         for direction in ("more stars", "fewer stars")
     ]
+    return [
+        *changes,
+        {"Factor": "changed", "Direction": "all", "Rows": pick(totals[LOF], "changed_rows"),
+         **by_method(totals)},
+        category("identical", "selected, stars identical"),
+        {"Factor": "selected", "Direction": "all", "Rows": pick(totals[LOF], "selected_rows"),
+         **by_method(totals, "selected_")},
+        category("not selected", "not selected"),
+    ]  # fmt: skip
 
 
 def _anomaly_examples() -> list[Row]:
@@ -429,6 +491,7 @@ RULES: dict[str, Callable[[], list[Row]]] = {
     "clusters": _clusters,
     "cluster_scores": _cluster_scores,
     "cluster_sensitivity": _cluster_sensitivity,
+    "owner_test": _owner_test,
     "comparison": _comparison,
     "band_scores": _band_scores,
     "variants": _variants,

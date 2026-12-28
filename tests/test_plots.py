@@ -63,9 +63,15 @@ def test_columns_get_one_panel_each(table):
 
 
 def test_scatter_names_the_number_of_marked_rows(table):
-    legend = plots.push_scatter(table).axes[0].get_legend()
+    legend = plots.push_scatter(table).legends[0]
 
     assert legend.get_texts()[0].get_text() == "pushed before created (1)"
+
+
+def test_scatter_draws_the_day_of_creation_as_a_diagonal(table):
+    (diagonal,) = plots.push_scatter(table).axes[0].get_lines()
+
+    assert list(diagonal.get_xdata()) == list(diagonal.get_ydata()) == [0, table["age_days"].max()]
 
 
 def test_every_category_gets_a_panel(table):

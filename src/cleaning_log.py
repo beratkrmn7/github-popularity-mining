@@ -33,7 +33,7 @@ LOOKALIKE_KEYS = [
 
 # What happens to each raw column
 OUTCOMES = {
-    "repo_id": "Used to look for duplicates, then dropped (pseudonymous identifier)",
+    "repo_id": "Used to look for duplicates, then dropped (local key, see docs/DATA_DICTIONARY.md)",
     "created_at": "Replaced by `created_day` and `age_days`",
     "pushed_at": "Replaced by `days_since_push` and `pushed_before_created`",
     "size_kb": "Kept",

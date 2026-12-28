@@ -23,6 +23,11 @@ N_TREES = 500
 ROWS_PER_TREE = 256
 N_NEIGHBORS = 100
 SHARE = 0.01  # share of rows that each method flags
+# What the exchange of stars does to a row. Every row is in exactly one category.
+CHANGED = "selected, stars changed"
+IDENTICAL = "selected, stars identical"
+NOT_SELECTED = "not selected"
+CATEGORIES = (CHANGED, IDENTICAL, NOT_SELECTED)
 SIZES = ("below 3", "3 to 10", "above 10")  # factor between old and new stars
 EXAMPLES_PER_GROUP = 3
 EXAMPLE_COLUMNS = (
@@ -96,7 +101,10 @@ def extreme_in_one_value(rows: pd.DataFrame) -> np.ndarray:
 def exchange_stars(
     rows: pd.DataFrame, seed: int, share: float = SHARE
 ) -> tuple[pd.DataFrame, np.ndarray]:
-    """Give random rows the stars of other random rows. Return the table and the drawn rows."""
+    """Give random rows the stars of other random rows. Return the table and the drawn rows.
+
+    The other row can have the same number of stars. Such a row is drawn, but nothing changes.
+    """
     rng = np.random.default_rng(seed)
     n_rows = len(rows)
     drawn = rng.choice(n_rows, round(share * n_rows), replace=False)
@@ -106,6 +114,16 @@ def exchange_stars(
     changed = stars.copy()
     changed[drawn] = stars[donors]
     return rows.assign(stars=changed), drawn
+
+
+def category_of(before: pd.Series, after: pd.Series, selected: np.ndarray) -> np.ndarray:
+    """Name for every row of the table what the exchange did to it."""
+    is_selected = np.zeros(len(before), dtype=bool)
+    is_selected[selected] = True
+    has_changed = np.asarray(before) != np.asarray(after)
+    if (has_changed & ~is_selected).any():
+        raise ValueError("The stars of a row changed, although it was not selected.")
+    return np.select([has_changed, is_selected], [CHANGED, IDENTICAL], NOT_SELECTED)
 
 
 def size_of_change(before: pd.Series, after: pd.Series) -> np.ndarray:

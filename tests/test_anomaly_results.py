@@ -99,15 +99,43 @@ def test_stored_groups_and_patterns_match_the_flags(rows, flags, summary):
 
 def test_check_covers_every_seed_and_repeats_for_one_of_them(rows, flags):
     table = stored("anomaly_check", index_col="method")
-    by_change = stored("anomaly_check_by_change")
-    per_seed = round(anomaly.SHARE * len(rows))
+    by_change = stored("anomaly_check_by_change").groupby("method")
 
-    assert (table["changed_rows"] == per_seed * len(run_anomaly.CHECK_SEEDS)).all()
-    assert (by_change.groupby("method")["changed_rows"].sum() == table["changed_rows"]).all()
+    assert (by_change["changed_rows"].sum() == table["changed_rows"]).all()
+    assert (by_change["flagged"].sum() == table["flagged"]).all()
     once = run_anomaly.check_once(rows[list(anomaly.FEATURES)], flags, seed=1)
-    share = once.groupby("method")["flagged"].mean() * 100
+    share = run_anomaly.summarise_check(once)["flagged_percent"]
     gap = (share - table["flagged_percent"]).abs()
     assert (gap < 4 * table["flagged_percent_sd"]).all()
+
+
+def test_selected_changed_and_identical_rows_are_counted_from_the_data(rows):
+    table = stored("anomaly_check", index_col="method")
+    categories = stored("anomaly_check_categories", index_col="category")
+    n_seeds = len(run_anomaly.CHECK_SEEDS)
+    counted = pd.Series(0, index=list(anomaly.CATEGORIES))
+    for seed in run_anomaly.CHECK_SEEDS:
+        exchanged, selected = anomaly.exchange_stars(rows, seed)
+        names = anomaly.category_of(rows["stars"], exchanged["stars"], selected)
+        counted += pd.Series(names).value_counts().reindex(counted.index, fill_value=0)
+
+    assert categories["rows"].to_dict() == counted.to_dict()
+    assert counted.sum() == n_seeds * len(rows)
+    assert (table["changed_rows"] == counted[anomaly.CHANGED]).all()
+    assert (table["unchanged_draws"] == counted[anomaly.IDENTICAL]).all()
+    assert (table["selected_rows"] == round(anomaly.SHARE * len(rows)) * n_seeds).all()
+
+
+@pytest.mark.parametrize("method", list(anomaly.METHODS))
+def test_flags_of_the_check_add_up(rows, method):
+    table = stored("anomaly_check", index_col="method").loc[method]
+    flagged = stored("anomaly_check_categories", index_col="category")[f"{method}_flagged"]
+    per_seed = round(anomaly.SHARE * len(rows))
+
+    assert flagged[anomaly.CHANGED] == table["flagged"]
+    assert flagged[[anomaly.CHANGED, anomaly.IDENTICAL]].sum() == table["selected_flagged"]
+    # A repetition can flag more than 1% if scores are tied at the limit
+    assert 0 <= flagged.sum() - per_seed * len(run_anomaly.CHECK_SEEDS) < 5
 
 
 def test_examples_hide_identity_and_exact_values():

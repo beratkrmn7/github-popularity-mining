@@ -39,6 +39,7 @@ def main() -> None:
     checked = check(rows, flags)
     _write(summarise_check(checked), "anomaly_check")
     _write(summarise_check(checked, ["size", "direction"]), "anomaly_check_by_change")
+    _write(count_categories(checked, len(rows)), "anomaly_check_categories")
     summary = summarise(rows, scores, flags)
     SUMMARY.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(summary, indent=2))
@@ -95,7 +96,7 @@ def write_review(
 
 
 def check(rows: pd.DataFrame, flags: dict[str, np.ndarray]) -> pd.DataFrame:
-    """Exchange stars with every seed and return one row per changed repository and method."""
+    """Keep one record per selected row, repetition and method, also if its stars stay equal."""
     counts = rows[list(an.FEATURES)]
     return pd.concat(
         _parallel(delayed(check_once)(counts, flags, seed) for seed in CHECK_SEEDS),
@@ -104,27 +105,33 @@ def check(rows: pd.DataFrame, flags: dict[str, np.ndarray]) -> pd.DataFrame:
 
 
 def check_once(counts: pd.DataFrame, flags: dict[str, np.ndarray], seed: int) -> pd.DataFrame:
-    """Fit both methods on a table with exchanged stars and look up the changed rows."""
-    changed, drawn = an.exchange_stars(counts, seed)
-    values = an.feature_matrix(changed)
-    before, after = counts["stars"].iloc[drawn], changed["stars"].iloc[drawn]
+    """Fit both methods on a table with exchanged stars and look up the selected rows."""
+    exchanged, selected = an.exchange_stars(counts, seed)
+    values = an.feature_matrix(exchanged)
+    before, after = counts["stars"].iloc[selected], exchanged["stars"].iloc[selected]
+    categories = an.category_of(counts["stars"], exchanged["stars"], selected)
     results = []
     for name, method in an.METHODS.items():
         scores = method(values)
-        others = np.sort(np.delete(scores, drawn))
-        # The share of unchanged rows with a lower score, ties as half. Its mean is the ROC AUC.
-        below = np.searchsorted(others, scores[drawn], "left")
-        upto = np.searchsorted(others, scores[drawn], "right")
+        flagged = an.flag(scores)
         results.append(
             pd.DataFrame(
                 {
                     "seed": seed,
                     "method": name,
+                    "category": categories[selected],
                     "size": an.size_of_change(before, after),
                     "direction": an.direction_of_change(before, after),
-                    "flagged": an.flag(scores)[drawn],
-                    "flagged_before": flags[name][drawn],
-                    "beats_unchanged": (below + upto) / 2 / len(others),
+                    "flagged": flagged[selected],
+                    "flagged_before": flags[name][selected],
+                    # Planned comparison group, and the group that really kept its stars
+                    "beats_not_selected": _share_beaten(
+                        scores[selected], scores[categories == an.NOT_SELECTED]
+                    ),
+                    "beats_unchanged": _share_beaten(
+                        scores[selected], scores[categories != an.CHANGED]
+                    ),
+                    "flags_not_selected": int(flagged[categories == an.NOT_SELECTED].sum()),
                 }
             )
         )
@@ -132,22 +139,66 @@ def check_once(counts: pd.DataFrame, flags: dict[str, np.ndarray], seed: int) ->
 
 
 def summarise_check(checked: pd.DataFrame, by: list[str] | None = None) -> pd.DataFrame:
-    """Share of changed rows that is flagged, and ROC AUC, over all repetitions."""
-    grouped = checked.groupby(["method", *(by or [])])
-    table = pd.DataFrame(
-        {
-            "changed_rows": grouped.size(),
-            "flagged_percent": grouped["flagged"].mean() * 100,
-            "flagged_before_percent": grouped["flagged_before"].mean() * 100,
-            "roc_auc": grouped["beats_unchanged"].mean(),
-        }
-    )
+    """Pool the repetitions for the rows whose stars really changed.
+
+    Without ``by``, the columns ``selected_*`` add the planned version of the check. It counts all
+    selected rows, also those that received an equal number of stars, and compares them with the
+    rows that were not selected.
+    """
+    changed = checked[checked["category"] == an.CHANGED]
+    table = _pool(changed, ["method", *(by or [])], "beats_unchanged")
+    table = table.rename(columns={"rows": "changed_rows"})
     if by:
         return table
-    by_seed = checked.groupby(["method", "seed"])[["flagged", "beats_unchanged"]].mean()
+    selected = _pool(checked, ["method"], "beats_not_selected")
+    table = table.join(_spread(changed, "beats_unchanged"))
+    selected = selected.join(_spread(checked, "beats_not_selected")).add_prefix("selected_")
+    unchanged = selected["selected_rows"] - table["changed_rows"]
+    return table.join(selected).assign(unchanged_draws=unchanged)
+
+
+def count_categories(checked: pd.DataFrame, n_rows: int) -> pd.DataFrame:
+    """Count rows and flags over all repetitions. Every row of a table is in one category."""
+    n_seeds = checked["seed"].nunique()
+    one_method = checked[checked["method"] == checked["method"].iloc[0]]
+    in_selection = one_method["category"].value_counts()
+    rows = in_selection.reindex(list(an.CATEGORIES), fill_value=0)
+    rows[an.NOT_SELECTED] = n_seeds * n_rows - len(one_method)
+    table = pd.DataFrame({"rows": rows}).rename_axis("category")
+    for method, records in checked.groupby("method"):
+        flagged = records.groupby("category")["flagged"].sum().reindex(table.index, fill_value=0)
+        flagged[an.NOT_SELECTED] = records.groupby("seed")["flags_not_selected"].first().sum()
+        table[f"{method}_flagged"] = flagged.astype(int)
+        table[f"{method}_percent"] = flagged / rows * 100
+    return table
+
+
+def _share_beaten(scores: np.ndarray, others: np.ndarray) -> np.ndarray:
+    """Share of the other rows with a lower score, ties as half. Its mean is the ROC AUC."""
+    others = np.sort(others)
+    below, upto = (np.searchsorted(others, scores, side) for side in ("left", "right"))
+    return (below + upto) / 2 / len(others)
+
+
+def _pool(records: pd.DataFrame, by: list[str], beaten: str) -> pd.DataFrame:
+    grouped = records.groupby(by)
+    return pd.DataFrame(
+        {
+            "rows": grouped.size(),
+            "flagged": grouped["flagged"].sum(),
+            "flagged_percent": grouped["flagged"].mean() * 100,
+            "flagged_before_percent": grouped["flagged_before"].mean() * 100,
+            "roc_auc": grouped[beaten].mean(),
+        }
+    )
+
+
+def _spread(records: pd.DataFrame, beaten: str) -> pd.DataFrame:
+    """Standard deviation between the repetitions."""
+    by_seed = records.groupby(["method", "seed"])[["flagged", beaten]].mean()
     spread = by_seed.groupby("method").std()
-    return table.assign(
-        flagged_percent_sd=spread["flagged"] * 100, roc_auc_sd=spread["beats_unchanged"]
+    return pd.DataFrame(
+        {"flagged_percent_sd": spread["flagged"] * 100, "roc_auc_sd": spread[beaten]}
     )
 
 

@@ -39,6 +39,7 @@ from src.sampling import TimeSlice, draw_days
 
 EXIT_ERROR = 1
 EXIT_BLOCKED = 2
+LOCAL_KEY = "local key in first-appearance order"  # how the metadata describe repo_id
 MAX_PAGES_PER_QUERY = config.MAX_RESULTS_PER_QUERY // config.RESULTS_PER_PAGE
 
 logger = logging.getLogger(__name__)
@@ -209,6 +210,22 @@ def append_request(path: Path, entry: RequestLogEntry) -> None:
         writer.writerow(asdict(entry))
 
 
+def release_table(table: bytes) -> bytes:
+    """Replace GitHub IDs with first-occurrence keys without changing any other field."""
+    header, *rows = table.splitlines(keepends=True)
+    if not header.startswith(b"repo_id,"):
+        raise ValueError("Expected repo_id as the first field.")
+    keys: dict[bytes, int] = {}
+    output = bytearray(header)
+    for row in rows:
+        identifier, comma, fields_after_id = row.partition(b",")
+        if not comma or not identifier.isdigit():
+            raise ValueError("Invalid repository ID.")
+        key = keys.setdefault(identifier, len(keys) + 1)
+        output.extend(str(key).encode("ascii") + comma + fields_after_id)
+    return bytes(output)
+
+
 def to_csv(results: Iterable[SliceResult]) -> bytes:
     """Render every received row, repeats included."""
     buffer = io.StringIO(newline="")
@@ -282,6 +299,7 @@ def build_metadata(
             "file": file_name,
             "rows": sum(len(result.records) for result in results),
             "sha256": hashlib.sha256(table).hexdigest(),
+            "repo_id": LOCAL_KEY,
         },
         "sample": {
             "distinct_repositories": len(sample),
@@ -312,7 +330,7 @@ def run(client: SearchClient, days: Sequence[date], paths: RunPaths) -> int:
         logger.error("%s Progress is saved. Run the same command again after that.", blocked)
         return EXIT_BLOCKED
 
-    table = to_csv(results)
+    table = release_table(to_csv(results))
     metadata = build_metadata(results, days, paths.raw_table.name, table)
     paths.metadata.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
     write_raw_table(paths.raw_table, table)

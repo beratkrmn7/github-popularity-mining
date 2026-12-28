@@ -1,0 +1,21 @@
+{
+  "file": "repositories_shared.csv",
+  "rows": 37794,
+  "sha256": "0a19d36d1a5c6bdcd86a6987b59ea7a8f3fe0155f1f216146bd4fdeec3183edb",
+  "made_from": {
+    "file": "repositories_raw.csv",
+    "sha256": "c7efed56db46b019df74e9a1187c4f958ffab810a935381609fbff7594f81738"
+  },
+  "left_out": {
+    "repo_id": "points to one repository",
+    "created_at, pushed_at, collected_at": "replaced by dates, because exact times can be searched",
+    "query": "repeats the creation day"
+  },
+  "anonymous": false,
+  "unique_rows_percent": {
+    "raw table: created_at": 99.21151505529978,
+    "created_day, stars": 14.250939302534793,
+    "created_day, stars, forks": 51.59019950256655,
+    "created_day, size_kb, language, description_length": 98.87283695824735
+  }
+}

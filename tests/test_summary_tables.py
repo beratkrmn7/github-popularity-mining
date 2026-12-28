@@ -53,7 +53,11 @@ def test_stored_facts_match_a_new_computation(facts: pd.Series) -> None:
         **summary_tables.clustering_facts(),
         **summary_tables.classification_facts(table, folds),
         **summary_tables.year_facts(table),
+        **summary_tables.pooled_year_facts(table),
+        **summary_tables.early_push_facts(table),
         **summary_tables.anomaly_facts(),
+        **summary_tables.description_facts(table),
+        **summary_tables.review_facts(folds),
     }
 
     assert set(fresh) == set(facts.index)
@@ -73,3 +77,53 @@ def test_band_counts_add_up(facts: pd.Series) -> None:
     assert facts[["low", "medium", "high"]].sum() == facts["rows"]
     assert facts["rows_train"] + facts["rows_test"] == facts["rows"]
     assert facts["days_train"] + facts["days_test"] == facts["days"]
+
+
+def test_early_pushes_are_counted_by_time_and_by_calendar_day() -> None:
+    table = pd.DataFrame(
+        {
+            # later push, earlier time on the same day, 4 days earlier, 9 days earlier (test)
+            "age_days": [100, 100, 100, 100],
+            "days_since_push": [20, 100, 104, 109],
+            "pushed_before_created": [False, True, True, True],
+            "split": ["train", "train", "train", "test"],
+        }
+    )
+
+    facts = {name: value for name, (value, _) in summary_tables.early_push_facts(table).items()}
+
+    assert facts == {
+        "pushed_before_created_train": 2,
+        "pushed_on_earlier_day": 2,
+        "pushed_most_days_earlier": 9,
+        "pushed_on_earlier_day_train": 1,
+        "pushed_most_days_earlier_train": 4,
+    }
+
+
+def test_early_pushes_agree_with_the_raw_times(facts: pd.Series) -> None:
+    raw = pd.read_csv(config.RAW_DIR / "repositories_raw.csv")
+    raw = raw[raw["stars"] >= config.MIN_STARS]
+    created, pushed = (pd.to_datetime(raw[name], utc=True) for name in ("created_at", "pushed_at"))
+    days_earlier = (created.dt.normalize() - pushed.dt.normalize()).dt.days
+
+    assert facts["pushed_before_created"] == (pushed < created).sum()
+    assert facts["pushed_on_earlier_day"] == (days_earlier > 0).sum()
+    assert facts["pushed_most_days_earlier"] == days_earlier.max()
+
+
+def test_mean_of_yearly_scores_is_not_the_pooled_score(facts: pd.Series) -> None:
+    """Without weights the pooled score is the stored one. The weighted mean of the yearly scores
+    is another quantity: it is close to the pooled score but not equal to it."""
+    everything = pd.read_csv(config.TABLES_DIR / "cv_without_empty_like.csv", index_col="rows")
+
+    assert facts["year_mix_pooled_macro_f1_train"] == pytest.approx(
+        everything.loc["all repositories", "macro_f1"]
+    )
+    for side in ("train", "test"):
+        yearly, pooled = (
+            facts[f"year_mix_macro_f1_{side}"],
+            facts[f"year_mix_pooled_macro_f1_{side}"],
+        )
+        assert yearly != pytest.approx(pooled, abs=1e-4)
+        assert yearly == pytest.approx(pooled, abs=0.005)

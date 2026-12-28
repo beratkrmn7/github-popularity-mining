@@ -1,0 +1,4 @@
+category,rows,isolation_forest_flagged,isolation_forest_percent,lof_flagged,lof_percent
+"selected, stars changed",7361,40,0.5434044287460943,734,9.97147126749083
+"selected, stars identical",199,0,0.0,0,0.0
+not selected,748300,7520,1.0049445409595081,6827,0.9123346251503408

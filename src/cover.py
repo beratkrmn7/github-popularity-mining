@@ -3,7 +3,7 @@
 They are personal, so they are read from report/cover.json. Git ignores this file, and also the
 finished report and slides that show the details. An empty field is left out, for example:
 
-    {"Course": "", "Instructor": "", "Prepared by": "", "Section": "", "Due date": ""}
+    {"Course": "", "Prepared by": "", "Student Number": ""}
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 from src import config
 
 COVER = config.PROJECT_ROOT / "report" / "cover.json"
-FIELDS = ("Course", "Instructor", "Prepared by", "Section", "Due date")
+FIELDS = ("Course", "Instructor", "Prepared by", "Student Number", "Section", "Due date")
 
 
 def read_cover(path: Path | None = None) -> dict[str, str]:

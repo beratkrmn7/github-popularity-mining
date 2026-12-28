@@ -109,12 +109,12 @@ def _exploration(table: pd.DataFrame) -> dict[str, tuple[Figure, tuple[float, fl
     return {
         "histograms": (
             plots.histograms(train, ["stars", "size_kb", "days_since_push"]),
-            (FULL_WIDTH, 3.3),
+            (FULL_WIDTH, 3.0),
         ),
         "box_plots": (boxes, (FULL_WIDTH, 2.2)),
         "qq_plots": (normal, (FULL_WIDTH, 1.9)),
         "band_shares": (levels, (FULL_WIDTH, 5.4)),
-        "correlations": (plots.correlation_heatmap(correlations), (4.9, 3.6)),
+        "correlations": (plots.correlation_heatmap(correlations), (4.9, 3.2)),
         "push_scatter": (plots.push_scatter(train), (FULL_WIDTH, 2.7)),
         "stars_by_owner": (owners, (4.6, 2.7)),
     }
@@ -146,7 +146,7 @@ def _clusters(table: pd.DataFrame) -> dict[str, tuple[Figure, tuple[float, float
     of_sample = silhouette_samples(scaled[sample], labels[sample])
     return {
         "cluster_k_curves": (curves, (FULL_WIDTH, 2.7)),
-        "cluster_dendrogram": (tree, (FULL_WIDTH, 2.4)),
+        "cluster_dendrogram": (tree, (FULL_WIDTH, 2.1)),
         "cluster_pca": (parts, (FULL_WIDTH, 2.0)),
         "cluster_centres": (centres, (FULL_WIDTH, 2.1)),
         "cluster_silhouettes": (
@@ -203,7 +203,7 @@ def _models(table: pd.DataFrame) -> dict[str, tuple[Figure, tuple[float, float]]
         "cv_macro_f1": (dots, (FULL_WIDTH, 2.6)),
         "test_confusion": (matrices, (3.9, 2.1)),
         "test_precision_recall": (curves, (2.4, 2.1)),
-        "permutation_importance": (importances, (4.9, 2.7)),
+        "permutation_importance": (importances, (4.9, 2.5)),
         "test_scores": (result, (5.2, 3.1)),
     }
 
@@ -215,10 +215,10 @@ def _anomalies(table: pd.DataFrame) -> dict[str, tuple[Figure, tuple[float, floa
     with plt.rc_context({"font.size": 8}):
         points = anomaly_plots.flagged_points(table, flags)
     return {
-        "anomaly_flagged": (points, (FULL_WIDTH, 4.3)),
+        "anomaly_flagged": (points, (FULL_WIDTH, 3.8)),
         "anomaly_scores": (anomaly_plots.score_map(scores, flags), (4.6, 3.1)),
         "anomaly_check": (
             anomaly_plots.found_by_change(by_change, 100 * anomaly.SHARE),
-            (FULL_WIDTH, 2.5),
+            (FULL_WIDTH, 2.2),
         ),
     }

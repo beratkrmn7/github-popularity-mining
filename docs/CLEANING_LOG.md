@@ -19,7 +19,7 @@ No other row is removed. Unusual rows are kept, and two kinds of them are marked
 
 | Raw column | Type | Unique values | Empty cells | What happens |
 | --- | --- | --- | --- | --- |
-| `repo_id` | integer | 37,794 | 0 | Used to look for duplicates, then dropped (pseudonymous identifier) |
+| `repo_id` | integer | 37,794 | 0 | Used to look for duplicates, then dropped (local key, see docs/DATA_DICTIONARY.md) |
 | `created_at` | datetime | 37,645 | 0 | Replaced by `created_day` and `age_days` |
 | `pushed_at` | datetime | 37,779 | 0 | Replaced by `days_since_push` and `pushed_before_created` |
 | `size_kb` | integer | 15,953 | 0 | Kept |

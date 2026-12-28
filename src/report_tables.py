@@ -31,6 +31,9 @@ SCORE_NAMES = {
     "ap_high": "Average precision, high",
 }
 METHODS = {"isolation_forest": "Isolation Forest", "lof": "LOF"}
+NONE = "\u2013"  # shown where a value does not exist
+SMALLEST_P = 1e-15
+MINUS_POWER = "\N{SUPERSCRIPT MINUS}"
 MINUS, TIMES = "\N{MINUS SIGN}", "\N{MULTIPLICATION SIGN}"
 SUPERSCRIPT = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
@@ -46,6 +49,7 @@ def build_all() -> dict[str, Rows]:
         clusters,
         cluster_scores,
         cluster_sensitivity,
+        owner_test,
         comparison,
         band_scores,
         variants,
@@ -126,6 +130,46 @@ def features() -> Rows:
     return [[name, row["type"], row["preparation"]] for name, row in table.iterrows()]
 
 
+def owner_test() -> Rows:
+    table = _stored("owner_type_comparison").astype(float)
+    columns = ("all repositories", "without empty-like", "training days only")
+
+    def row(label: str, show: Callable[[pd.Series], str]) -> list[str]:
+        return [label, *(show(table[column]) for column in columns)]
+
+    def points(value: float) -> str:
+        return f"{100 * value:.1f}"
+
+    return [
+        row("Organizations", lambda x: whole(x["n_organization"])),
+        row("Users", lambda x: whole(x["n_user"])),
+        row("Mann-Whitney U", lambda x: whole(x["u_statistic"])),
+        row("p, if rows were independent", lambda x: p_value(x["p_value"])),
+        row("Rank-biserial correlation", lambda x: f"{x['rank_biserial']:.3f}"),
+        row(
+            "95% interval, days resampled",
+            lambda x: f"{x['rank_biserial_low']:.3f} to {x['rank_biserial_high']:.3f}",
+        ),
+        row("Difference in high shares (points)", lambda x: points(x["difference"])),
+        row(
+            "95% interval, days resampled",
+            lambda x: f"{points(x['difference_low'])} to {points(x['difference_high'])}",
+        ),
+        row(
+            "Days for organizations / users, high share",
+            lambda x: f"{x['days_organization_higher']:.0f} / {x['days_user_higher']:.0f}",
+        ),
+        row("p, sign test", lambda x: p_value(x["sign_test_p"])),
+        row(
+            "Days for organizations / users, ranks",
+            lambda x: (
+                f"{x['rank_days_organization_higher']:.0f} / {x['rank_days_user_higher']:.0f}"
+            ),
+        ),
+        row("p, sign test on ranks", lambda x: p_value(x["rank_sign_test_p"])),
+    ]
+
+
 # --- Clusters --------------------------------------------------------------------------------
 
 
@@ -160,10 +204,11 @@ def clusters() -> Rows:
 
 
 def cluster_scores() -> Rows:
-    columns = ("silhouette", "ward_silhouette", "seed_ari_median", "seed_ari_min",
-               "bootstrap_ari_median", "bootstrap_ari_p05", "ward_ari")  # fmt: skip
+    """Silhouettes have three decimals, because the rule for k has a tolerance of 0.01."""
+    digits = {"silhouette": 3, "ward_silhouette": 3, "seed_ari_median": 2, "seed_ari_min": 2,
+              "bootstrap_ari_median": 2, "bootstrap_ari_p05": 2, "ward_ari": 2}  # fmt: skip
     return [
-        [f"{k}", whole(row["inertia"]), *(number(row[name], 2) for name in columns)]
+        [f"{k}", whole(row["inertia"]), *(number(row[name], n) for name, n in digits.items())]
         for k, row in _stored("clustering_k").iterrows()
     ]
 
@@ -187,7 +232,7 @@ def comparison() -> Rows:
             f"{runs.loc[model, 'precision_high_mean']:.2f}",
             f"{runs.loc[model, 'recall_high_mean']:.2f}",
             _mean_sd(runs.loc[model], "ap_high"),
-            f"{times[model]:.1f}" if model in times else "\u2013",
+            f"{times[model]:.1f}" if model in times else NONE,
         ]
         for model, label in MODEL_NAMES.items()
     ]
@@ -297,7 +342,7 @@ def anomaly_methods() -> Rows:
         "median_stars": ("Median stars", ",.0f"),
         "forks_per_star_median": ("Median forks per star", ".2f"),
         "high_percent": ("In the high band (%)", ".1f"),
-        "extreme_in_one_value_percent": ("Extreme in a single value (%)", ".1f"),
+        "extreme_in_one_value_percent": ("Extreme in at least one value (%)", ".1f"),
     }
     rows = [
         [label, *(format(groups.loc[name, group], spec) for group in columns)]
@@ -334,7 +379,12 @@ def anomaly_agreement() -> Rows:
     return rows
 
 
+# Columns of each method in the check with exchanged stars, with their decimals
+CHECK_COLUMNS = (("flagged_before_percent", 1), ("flagged_percent", 1), ("roc_auc", 2))
+
+
 def anomaly_check() -> Rows:
+    """The changed rows by size and direction, and then every group of rows with its total."""
     table = pd.read_csv(config.TABLES_DIR / "anomaly_check_by_change.csv")
     wide = table.set_index(["size", "direction", "method"])
     order = [(size, direction) for size in ("below 3", "3 to 10", "above 10")
@@ -347,10 +397,36 @@ def anomaly_check() -> Rows:
             *(
                 f"{wide.loc[(size, direction, method), column]:.{digits}f}"
                 for method in METHODS
-                for column, digits in (("flagged_percent", 1), ("roc_auc", 2))
+                for column, digits in CHECK_COLUMNS
             ),
         ]
         for size, direction in order
+    ] + _anomaly_check_totals()
+
+
+def _anomaly_check_totals() -> Rows:
+    totals, categories = _stored("anomaly_check"), _stored("anomaly_check_categories")
+
+    def group(label: str, prefix: str) -> list[str]:
+        cells = [
+            f"{totals.loc[method, prefix + column]:.{digits}f}"
+            for method in METHODS
+            for column, digits in CHECK_COLUMNS
+        ]
+        rows = totals.loc["lof", "selected_rows" if prefix else "changed_rows"]
+        return [label, "all", whole(rows), *cells]
+
+    def category(label: str, name: str) -> list[str]:
+        row = categories.loc[name]
+        shares = [f"{row[f'{method}_percent']:.1f}" for method in METHODS]
+        cells = [cell for share in shares for cell in (NONE, share, NONE)]
+        return [label, NONE, whole(row["rows"]), *cells]
+
+    return [
+        group("changed", ""),
+        category("identical", "selected, stars identical"),
+        group("selected", "selected_"),
+        category("not selected", "not selected"),
     ]
 
 
@@ -380,6 +456,18 @@ def anomaly_examples() -> Rows:
 def number(value: float, digits: int) -> str:
     """Format with thousands separators and a real minus sign, and never as minus zero."""
     return f"{round(value, digits) + 0.0:,.{digits}f}".replace("-", MINUS)
+
+
+def p_value(value: float) -> str:
+    """Show the power of ten of a small p-value. Below 1e-15 the exact value means nothing."""
+    if np.isnan(value):
+        return NONE
+    if value >= 0.001:
+        return number(value, 3)
+    if value < SMALLEST_P:
+        return f"< 10{MINUS_POWER}{str(15).translate(SUPERSCRIPT)}"
+    digits, power = f"{value:.1e}".split("e-")
+    return f"{digits}{TIMES}10{MINUS_POWER}{str(int(power)).translate(SUPERSCRIPT)}"
 
 
 def whole(value: float) -> str:
